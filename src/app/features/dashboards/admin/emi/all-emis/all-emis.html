@@ -1,0 +1,376 @@
+<div class="emis-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke="currentColor" stroke-width="2"/>
+            <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/>
+            <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/>
+            <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="15" r="1" fill="currentColor"/>
+            <circle cx="16" cy="15" r="1" fill="currentColor"/>
+            <circle cx="8" cy="15" r="1" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">EMI Management Dashboard</h1>
+          <p class="subtitle">Track and manage all EMI payments</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-refresh" (click)="refreshData()" [disabled]="loading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4V10H17M1 20V14H7M3.51 9C4.73 5.61 8.09 3.19 12.07 3.5C16.79 3.88 20.42 7.69 20.61 12.41M20.49 15C19.27 18.39 15.91 20.81 11.93 20.5C7.21 20.12 3.58 16.31 3.39 11.59"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="btn-export" (click)="exportToCSV()" [disabled]="loading || filteredEmis.length === 0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15M7 10L12 15M12 15L17 10M12 15V3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid" *ngIf="!loading && filteredEmis.length > 0">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Total EMIs</label>
+        <div class="stat-value">{{ totalEmis | number }}</div>
+      </div>
+    </div>
+    <div class="stat-card status-pending-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <polyline points="12 6 12 12 16 14"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Pending</label>
+        <div class="stat-value">{{ pendingCount | number }}</div>
+      </div>
+    </div>
+    <div class="stat-card status-overdue-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Overdue</label>
+        <div class="stat-value">{{ overdueCount | number }}</div>
+      </div>
+    </div>
+    <div class="stat-card status-paid-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Paid</label>
+        <div class="stat-value">{{ paidCount | number }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toggle for Closed EMIs -->
+  <div class="toggle-section" *ngIf="!loading">
+    <button class="toggle-btn" (click)="hideClosedEmis()" [class.active]="!showClosed">
+      Active EMIs Only
+    </button>
+    <button class="toggle-btn" (click)="showClosedEmis()" [class.active]="showClosed">
+      Show All EMIs (Including Closed)
+    </button>
+  </div>
+
+  <!-- Search and Filters Section -->
+  <div class="filters-section">
+    <div class="filters-grid">
+      <!-- Search -->
+      <div class="filter-group search-group">
+        <label>Search</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          [(ngModel)]="searchTerm" 
+          (input)="applyFilters()"
+          placeholder="Search by Loan ID or EMI number..."
+          [disabled]="loading">
+      </div>
+
+      <!-- Loan ID Filter -->
+      <div class="filter-group">
+        <label>Loan ID</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          [(ngModel)]="selectedLoanId" 
+          (input)="applyFilters()"
+          placeholder="Enter Loan ID"
+          [disabled]="loading">
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="filterStatus" (change)="applyFilters()" class="filter-select" [disabled]="loading">
+          <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+
+      <!-- Amount Range -->
+      <div class="filter-group amount-group">
+        <label>Amount Range</label>
+        <div class="amount-range">
+          <input 
+            type="number" 
+            class="amount-input"
+            [(ngModel)]="filterAmountRange.min" 
+            (input)="applyFilters()"
+            placeholder="Min"
+            [disabled]="loading">
+          <span class="range-separator">—</span>
+          <input 
+            type="number" 
+            class="amount-input"
+            [(ngModel)]="filterAmountRange.max" 
+            (input)="applyFilters()"
+            placeholder="Max"
+            [disabled]="loading">
+        </div>
+      </div>
+
+      <!-- Date Range -->
+      <div class="filter-group date-group">
+        <label>Due Date Range</label>
+        <div class="date-range">
+          <input type="date" [(ngModel)]="dateRange.start" (change)="applyFilters()" class="date-input" [disabled]="loading">
+          <span class="range-arrow">→</span>
+          <input type="date" [(ngModel)]="dateRange.end" (change)="applyFilters()" class="date-input" [disabled]="loading">
+        </div>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button 
+        *ngIf="hasActiveFilters"
+        class="btn-clear" 
+        (click)="resetFilters()"
+        [disabled]="loading">
+        Clear All Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loader"></div>
+    <p>Loading EMI records...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredEmis.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </div>
+    <h3>No EMI Records Found</h3>
+    <p *ngIf="allEmis.length === 0">
+      No EMI records available in the system.
+    </p>
+    <p *ngIf="allEmis.length > 0">
+      No EMIs match your current filter criteria.
+    </p>
+    <button *ngIf="allEmis.length > 0" class="btn-primary" (click)="resetFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- EMIs Table -->
+  <div *ngIf="!loading && filteredEmis.length > 0" class="table-container">
+    <div class="table-header-info">
+      <div class="info-left">
+        <span class="record-count">{{ displayedRange }}</span>
+        <div class="page-size-selector">
+          <label>Show:</label>
+          <select [(ngModel)]="itemsPerPage" (change)="changePageSize(itemsPerPage)" class="page-size-select">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-right">
+        <span class="total-count">Total: {{ filteredEmis.length }} EMIs</span>
+        <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="emis-table">
+        <thead>
+          <tr>
+            <th (click)="sortBy('loanId')" class="sortable">
+              Loan ID <span class="sort-icon">{{ getSortIcon('loanId') }}</span>
+            </th>
+            <th (click)="sortBy('emiNumber')" class="sortable">
+              EMI No. <span class="sort-icon">{{ getSortIcon('emiNumber') }}</span>
+            </th>
+            <th (click)="sortBy('amount')" class="sortable amount-col">
+              Amount <span class="sort-icon">{{ getSortIcon('amount') }}</span>
+            </th>
+            <th (click)="sortBy('dueDate')" class="sortable">
+              Due Date <span class="sort-icon">{{ getSortIcon('dueDate') }}</span>
+            </th>
+            <th (click)="sortBy('status')" class="sortable">
+              Status <span class="sort-icon">{{ getSortIcon('status') }}</span>
+            </th>
+            <th>Late Fee</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let emi of paginatedEmis" class="data-row" [class.overdue-row]="emi.status === 'OVERDUE'">
+            <td class="loan-id">
+              <span class="loan-badge">{{ emi.loanId }}</span>
+            </td>
+            <td class="emi-number">#{{ emi.emiNumber }}</td>
+            <td class="emi-amount">{{ formatAmount(emi.amount) }}</td>
+            <td class="due-date">
+              <div class="date-wrapper">
+                {{ emi.dueDate | date:'MMM d, y' }}
+                <span *ngIf="emi.status === 'OVERDUE'" class="overdue-badge">
+                  ({{ getDaysOverdue(emi.dueDate) }} days overdue)
+                </span>
+              </div>
+            </td>
+            <td class="emi-status">
+              <span class="status-badge" [class]="getStatusBadgeClass(emi.status)">
+                {{ emi.status }}
+              </span>
+            </td>
+            <td class="late-fee">
+              <span *ngIf="emi.lateFee && emi.lateFee > 0" class="late-fee-amount">
+                {{ formatAmount(emi.lateFee) }}
+              </span>
+              <span *ngIf="!emi.lateFee || emi.lateFee === 0" class="no-fee">—</span>
+            </td>
+            <td class="actions">
+              <button class="btn-view" (click)="viewEmiDetails(emi)" title="View Details">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section" *ngIf="totalPages > 1">
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="changePage(1)" [disabled]="currentPage === 1">
+          First
+        </button>
+        <button class="page-btn" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+          Previous
+        </button>
+        
+        <div class="page-numbers">
+          <button
+            *ngFor="let page of [].constructor(totalPages); let i = index"
+            class="page-num"
+            [class.active]="currentPage === i + 1"
+            (click)="changePage(i + 1)">
+            {{ i + 1 }}
+          </button>
+        </div>
+        
+        <button class="page-btn" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+          Next
+        </button>
+        <button class="page-btn" (click)="changePage(totalPages)" [disabled]="currentPage === totalPages">
+          Last
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMI Details Modal -->
+  <div class="modal" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>EMI Details</h2>
+        <button class="modal-close" (click)="closeDetailsModal()">×</button>
+      </div>
+      <div class="modal-body" *ngIf="selectedEmi">
+        <div class="details-grid">
+          <div class="detail-item">
+            <label>Loan ID:</label>
+            <span class="detail-value">{{ selectedEmi.loanId }}</span>
+          </div>
+          <div class="detail-item">
+            <label>EMI Number:</label>
+            <span class="detail-value">#{{ selectedEmi.emiNumber }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Amount:</label>
+            <span class="detail-value">{{ formatAmount(selectedEmi.amount) }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Due Date:</label>
+            <span class="detail-value">{{ selectedEmi.dueDate | date:'fullDate' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Status:</label>
+            <span class="status-badge" [class]="getStatusBadgeClass(selectedEmi.status)">
+              {{ selectedEmi.status }}
+            </span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmi.paidDate">
+            <label>Paid Date:</label>
+            <span class="detail-value">{{ selectedEmi.paidDate | date:'fullDate' }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmi.lateFee && selectedEmi.lateFee > 0">
+            <label>Late Fee:</label>
+            <span class="detail-value late-fee-amount">{{ formatAmount(selectedEmi.lateFee) }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmi.principalAmount">
+            <label>Principal Amount:</label>
+            <span class="detail-value">{{ formatAmount(selectedEmi.principalAmount) }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmi.interestAmount">
+            <label>Interest Amount:</label>
+            <span class="detail-value">{{ formatAmount(selectedEmi.interestAmount) }}</span>
+          </div>
+          <div class="detail-item" *ngIf="selectedEmi.remainingBalance">
+            <label>Remaining Balance:</label>
+            <span class="detail-value">{{ formatAmount(selectedEmi.remainingBalance) }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

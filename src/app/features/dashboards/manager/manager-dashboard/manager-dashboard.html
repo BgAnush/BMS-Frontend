@@ -1,0 +1,86 @@
+<div class="manager-dashboard">
+  <aside class="sidebar">
+    <div class="sidebar-header" (click)="goToDashboard()" style="cursor: pointer;">
+      <div class="logo">
+        <span class="logo-icon">🏦</span>
+        <span class="logo-text">Manager Portal</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Services</div>
+
+       <button 
+  class="nav-item" 
+  [class.active]="activeMenu === 'accounts'"
+  (click)="resetToAccounts()"> <span class="nav-icon">🏦</span>
+  <span class="nav-label">Account Services</span>
+</button>
+
+        <button 
+          class="nav-item" 
+          [class.active]="activeMenu === 'credit-cards'"
+          (click)="goToCreditCardManager()">
+          <span class="nav-icon">💳</span>
+          <span class="nav-label">Credit Cards</span>
+        </button>
+
+        <button 
+          class="nav-item" 
+          [class.active]="activeMenu === 'loans'"
+          (click)="loadPending()">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Loan Management</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <section class="service-view" *ngIf="activeMenu === 'accounts'">
+      <div class="service-header">
+        <h2>Account Services</h2>
+        <p>Enter customer ID to view account details</p>
+      </div>
+
+      <div class="search-card">
+        <label>Customer ID</label>
+        <div class="input-group">
+          <input 
+            #accountInput 
+            type="text" 
+            placeholder="Enter Customer ID"
+            (keyup.enter)="navigateToAccounts(accountInput.value)">
+          <button (click)="navigateToAccounts(accountInput.value)">
+            Search
+          </button>
+        </div>
+        <small>Viewing accounts for ID: {{ customerId || 'None' }}</small>
+      </div>
+    </section>
+
+    <header class="service-header" *ngIf="activeMenu === 'credit-cards'">
+      <h2>Credit Card Management</h2>
+      <p>Manage credit card requests and approvals</p>
+    </header>
+
+    <header class="service-header" *ngIf="activeMenu === 'loans'">
+      <h2>Loan Management</h2>
+      <p>Review and process loan applications</p>
+    </header>
+
+    <div class="router-container">
+      <router-outlet></router-outlet>
+    </div>
+
+  </main>
+</div>

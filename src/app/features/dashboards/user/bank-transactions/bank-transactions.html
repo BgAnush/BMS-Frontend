@@ -1,0 +1,102 @@
+<div class="transactions-container">
+  <div class="top-bar">
+    <div class="header-section">
+      <h2>Transaction History</h2>
+      <p class="subtitle" *ngIf="!loading">{{ filteredTransactions.length }} results showing</p>
+    </div>
+    <button class="back-btn" routerLink="/user-dashboard">Back to Dashboard</button>
+  </div>
+
+  <div class="filter-card">
+    <div class="filter-grid">
+      <div class="filter-group">
+        <label>Transaction Type</label>
+        <select [(ngModel)]="filters.type" (change)="applyFilters()">
+          <option value="">All Types</option>
+          <option value="DEPOSIT">Deposit</option>
+          <option value="WITHDRAW">Withdraw</option>
+          <option value="TRANSFER">Transfer</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Flow</label>
+        <select [(ngModel)]="filters.direction" (change)="applyFilters()">
+          <option value="">All Flows</option>
+          <option value="CREDIT">Inflow (+)</option>
+          <option value="DEBIT">Outflow (-)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Search Account</label>
+        <input 
+          type="text" 
+          [(ngModel)]="filters.searchTerm" 
+          (input)="applyFilters()" 
+          placeholder="Account No...">
+      </div>
+    </div>
+    <div class="filter-actions">
+      <button class="reset-link" (click)="clearFilters()">Reset all filters</button>
+    </div>
+  </div>
+
+  <div class="table-container">
+    <div class="loading-state" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Fetching records...</p>
+    </div>
+
+    <div class="error-alert" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <table *ngIf="!loading && filteredTransactions.length > 0">
+      <thead>
+        <tr>
+          <th>Date & Time</th>
+          <th>Account Details</th>
+          <th>Type</th>
+          <th class="text-right">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let t of filteredTransactions; trackBy: trackByTransactionId">
+          <td>
+            <div class="date-box">
+              <span class="d">{{ t.transactionDate | date:'dd MMM yyyy' }}</span>
+              <span class="t">{{ t.transactionDate | date:'hh:mm a' }}</span>
+            </div>
+          </td>
+          <td>
+            <div class="acc-info">
+              <div class="acc-row">
+                <strong>From:</strong> {{ t.accountNumber }}
+              </div>
+              <div class="acc-row" *ngIf="t.targetAccountNumber && t.targetAccountNumber !== t.accountNumber">
+                <strong>To:</strong> {{ t.targetAccountNumber }}
+              </div>
+            </div>
+          </td>
+          <td>
+            <span [class]="'badge ' + getBadgeClass(t.baseType)">
+              {{ t.baseType }}
+            </span>
+          </td>
+          <td class="amount-cell text-right" [ngClass]="{'credit': t.direction === 'CREDIT', 'debit': t.direction === 'DEBIT'}">
+            <strong>
+              {{ t.direction === 'CREDIT' ? '+' : '-' }} ₹{{ t.amount | number:'1.2-2' }}
+            </strong>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" *ngIf="!loading && filteredTransactions.length === 0">
+      <div class="empty-icon">📂</div>
+      <p>No transactions match your current filters.</p>
+      <button (click)="clearFilters()" class="btn-secondary">Clear All Filters</button>
+    </div>
+  </div>
+</div>

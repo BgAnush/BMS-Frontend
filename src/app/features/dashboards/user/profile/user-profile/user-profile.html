@@ -1,0 +1,192 @@
+<!-- profile.component.html -->
+<div class="profile-wrapper">
+  <!-- Background decorative elements -->
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+  <div class="bg-shape shape-3"></div>
+
+  <!-- LOADING STATE -->
+  <ng-template #loadingBlock>
+    <div class="profile-card loading-card">
+      <div class="loading-spinner"></div>
+      <h3>Loading profile...</h3>
+    </div>
+  </ng-template>
+
+  <!-- PROFILE CONTENT -->
+  <div class="profile-card" *ngIf="!loading && profile; else loadingBlock">
+    <!-- Close Button -->
+    <button class="close-btn" routerLink="/user-dashboard">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+
+    <!-- Header -->
+    <div class="profile-header">
+      <h2>My Profile</h2>
+      <p class="subtitle">View your personal information</p>
+    </div>
+
+    <!-- SUCCESS / ERROR MESSAGES -->
+    <div class="message-container" *ngIf="successMsg || errorMsg">
+      <div class="alert" [class.alert-success]="successMsg" [class.alert-error]="errorMsg">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path *ngIf="successMsg" d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline *ngIf="successMsg" points="22 4 12 14.01 9 11.01"/>
+          <circle *ngIf="errorMsg" cx="12" cy="12" r="10"/>
+          <line *ngIf="errorMsg" x1="12" y1="8" x2="12" y2="12"/>
+          <line *ngIf="errorMsg" x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <span>{{ successMsg || errorMsg }}</span>
+      </div>
+    </div>
+
+    <!-- PROFILE IMAGE SECTION -->
+     <div class="image-section">
+      <img
+        *ngIf="displayImageUrl; else defaultImg"
+        [src]="displayImageUrl"
+        class="profile-img"
+        alt="User Profile"
+      />
+      <ng-template #defaultImg>
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+          class="profile-img"
+          alt="Default Profile"
+        />
+      </ng-template>
+    </div>
+
+    <!-- READ ONLY INFORMATION -->
+    <div class="info-grid">
+      <div class="info-group">
+        <label class="info-label">Full Name</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>{{ profile?.fullName || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <label class="info-label">Customer ID</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span class="customer-id">{{ profile?.customerId || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <label class="info-label">Email Address</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <span>{{ profile?.emailId || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <label class="info-label">Gender</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span>{{ profile?.gender || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <div class="info-group">
+        <label class="info-label">Date of Birth</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span>{{ profile?.dateOfBirth || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <!-- Updated Account Number Field with Eye Toggle -->
+<div class="info-group">
+    <label class="info-label">Account Number</label>
+    <div class="info-value">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="5" width="20" height="14" rx="2"/>
+        <line x1="2" y1="10" x2="22" y2="10"/>
+      </svg>
+      <span class="account-number">{{ showAccountNumber ? (profile?.accountNumber || 'Not provided') : maskedAccountNumber }}</span>
+      <button class="eye-toggle" (click)="toggleAccountNumber()" type="button">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <ng-container *ngIf="!showAccountNumber; else eyeOff">
+            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </ng-container>
+          <ng-template #eyeOff>
+            <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+            <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+            <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+            <line x1="2" y1="2" x2="22" y2="22"/>
+          </ng-template>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+      <div class="info-group full-width">
+        <label class="info-label">Address</label>
+        <div class="info-value">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+          <span>{{ profile?.address || 'Not provided' }}</span>
+        </div>
+      </div>
+
+      <div class="info-group full-width">
+        <label class="info-label">About Me</label>
+        <div class="info-value about-text">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>{{ profile?.about || 'No information provided' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-buttons">
+      <button type="button" routerLink="/user/update-profile" class="btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 3l4 4-7 7H10v-4l7-7z"/>
+          <path d="M4 20h16"/>
+        </svg>
+        Edit Profile
+      </button>
+      <button type="button" routerLink="/user-dashboard" class="btn-secondary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+</div>

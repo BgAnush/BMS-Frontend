@@ -1,0 +1,305 @@
+<div class="transactions-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">Account Transactions</h1>
+          <p class="subtitle">View and analyze your transaction history</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Section -->
+  <div class="search-section">
+    <div class="search-card">
+      <div class="search-input-group">
+        <div class="input-wrapper">
+          <span class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input 
+            #accInput 
+            type="text" 
+            class="search-input" 
+            [(ngModel)]="accountNumber"
+            placeholder="Enter account number (e.g., ACC12345678)" 
+            (keyup.enter)="search(accInput)" 
+            [disabled]="loading">
+          <button 
+            *ngIf="accountNumber && !loading" 
+            class="clear-btn" 
+            (click)="clearSearch()"
+            type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <button class="btn btn-primary" (click)="search(accInput)" [disabled]="loading">
+          <span *ngIf="!loading">Search Account</span>
+          <span *ngIf="loading" class="btn-spinner"></span>
+        </button>
+      </div>
+      <div class="search-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="12" x2="12" y2="16"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Enter 6 character account number</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  <div *ngIf="searchPerformed" class="results-section">
+    <!-- Summary Cards -->
+    <div *ngIf="!loading && transactions.length > 0" class="summary-cards">
+      <div class="summary-card summary-card-credit">
+        <div class="summary-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 6 13.5 15.5 8 10 1 18"/>
+            <polyline points="17 6 23 6 23 12"/>
+          </svg>
+        </div>
+        <div class="summary-info">
+          <label>Total Credit</label>
+          <div class="summary-value">{{ totalCredit | currency:'INR':'symbol':'1.2-2' }}</div>
+        </div>
+      </div>
+      <div class="summary-card summary-card-debit">
+        <div class="summary-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 6 10.5 15.5 16 10 23 18"/>
+            <polyline points="7 6 1 6 1 12"/>
+          </svg>
+        </div>
+        <div class="summary-info">
+          <label>Total Debit</label>
+          <div class="summary-value">{{ totalDebit | currency:'INR':'symbol':'1.2-2' }}</div>
+        </div>
+      </div>
+      <div class="summary-card" [class.positive]="netBalance >= 0" [class.negative]="netBalance < 0">
+        <div class="summary-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+        </div>
+        <div class="summary-info">
+          <label>Net Balance</label>
+          <div class="summary-value">{{ netBalance | currency:'INR':'symbol':'1.2-2' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions Bar -->
+    <div class="actions-bar" *ngIf="transactions.length > 0">
+      <div class="filters">
+        <div class="filter-group">
+          <label>Transaction Type:</label>
+          <select [(ngModel)]="filterType" (change)="currentPage = 1" class="filter-select">
+            <option *ngFor="let type of transactionTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Date Range:</label>
+          <div class="date-range">
+            <input type="date" [(ngModel)]="dateRange.start" (change)="currentPage = 1" class="date-input" placeholder="From">
+            <span class="date-separator">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="5" y1="12" x2="19" y2="12"/>
+                <polyline points="12 5 19 12 12 19"/>
+              </svg>
+            </span>
+            <input type="date" [(ngModel)]="dateRange.end" (change)="currentPage = 1" class="date-input" placeholder="To">
+          </div>
+        </div>
+        <button class="btn-clear-filters" (click)="clearFilters()" *ngIf="filterType !== 'ALL' || dateRange.start || dateRange.end">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Clear Filters
+        </button>
+      </div>
+      <button class="btn btn-secondary" (click)="exportToCSV()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Export to CSV
+      </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-state">
+      <div class="loader-container">
+        <div class="loader"></div>
+      </div>
+      <p>Loading transactions...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredTransactions.length === 0" class="empty-state">
+      <div class="empty-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <h3>No Transactions Found</h3>
+      <p *ngIf="transactions.length === 0">
+        No transaction history exists for account <strong>{{ accountNumber }}</strong>
+      </p>
+      <p *ngIf="transactions.length > 0">
+        No transactions match your current filter criteria
+      </p>
+      <button *ngIf="transactions.length > 0" class="btn btn-secondary" (click)="clearFilters()">
+        Clear All Filters
+      </button>
+    </div>
+
+    <!-- Transactions Table -->
+    <div *ngIf="!loading && filteredTransactions.length > 0" class="table-container">
+      <div class="table-header-info">
+        <div class="account-info">
+          <span class="info-label">Account Number:</span>
+          <strong class="account-number">{{ accountNumber }}</strong>
+        </div>
+        <div class="record-info">
+          <span class="record-count">{{ getTransactionCountText() }}</span>
+          <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="transactions-table">
+          <thead>
+            <tr>
+              <th (click)="sortBy('id')" class="sortable" [class.sort-asc]="sortColumn === 'id' && sortDirection === 'asc'" [class.sort-desc]="sortColumn === 'id' && sortDirection === 'desc'">
+                Transaction ID
+                <span class="sort-icon"></span>
+              </th>
+              <th (click)="sortBy('targetAccountNumber')" class="sortable" [class.sort-asc]="sortColumn === 'targetAccountNumber' && sortDirection === 'asc'" [class.sort-desc]="sortColumn === 'targetAccountNumber' && sortDirection === 'desc'">
+                Target Account
+                <span class="sort-icon"></span>
+              </th>
+              <th (click)="sortBy('amount')" class="sortable amount-column" [class.sort-asc]="sortColumn === 'amount' && sortDirection === 'asc'" [class.sort-desc]="sortColumn === 'amount' && sortDirection === 'desc'">
+                Amount
+                <span class="sort-icon"></span>
+              </th>
+              <th (click)="sortBy('type')" class="sortable" [class.sort-asc]="sortColumn === 'type' && sortDirection === 'asc'" [class.sort-desc]="sortColumn === 'type' && sortDirection === 'desc'">
+                Transaction Type
+                <span class="sort-icon"></span>
+              </th>
+              <th (click)="sortBy('transactionDate')" class="sortable" [class.sort-asc]="sortColumn === 'transactionDate' && sortDirection === 'asc'" [class.sort-desc]="sortColumn === 'transactionDate' && sortDirection === 'desc'">
+                Date & Time
+                <span class="sort-icon"></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tx of paginatedTransactions; let i = index" class="transaction-row" [attr.data-index]="i">
+              <td class="tx-id">
+                <span class="id-badge">#{{ tx.id }}</span>
+              </td>
+              <td class="tx-target">
+                <span class="target-number">{{ tx.targetAccountNumber || '—' }}</span>
+              </td>
+              <td class="tx-amount" [class]="getAmountClass(tx.type)">
+                {{ formatAmount(tx.amount, tx.type) }}
+              </td>
+              <td class="tx-type">
+                <span class="badge" [class]="'badge-' + tx.type.toLowerCase()">
+                  {{ tx.type }}
+                </span>
+              </td>
+              <td class="tx-date">
+                <div class="date-wrapper">
+                  <span class="date-icon">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                      <line x1="16" y1="2" x2="16" y2="6"/>
+                      <line x1="8" y1="2" x2="8" y2="6"/>
+                      <line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                  </span>
+                  {{ tx.transactionDate | date:'MMM d, y' }}
+                  <span class="time">{{ tx.transactionDate | date:'h:mm a' }}</span>
+                </div>
+               </td>
+             </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-section">
+        <div class="pagination-buttons">
+          <button 
+            class="page-btn" 
+            [class.disabled]="currentPage === 1"
+            (click)="changePage(currentPage - 1)" 
+            [disabled]="currentPage === 1">
+            ← Previous
+          </button>
+          
+          <div class="page-numbers">
+            <button 
+              *ngFor="let page of [].constructor(totalPages); let i = index"
+              class="page-num"
+              [class.active]="currentPage === i + 1"
+              (click)="changePage(i + 1)">
+              {{ i + 1 }}
+            </button>
+          </div>
+          
+          <button 
+            class="page-btn" 
+            [class.disabled]="currentPage === totalPages"
+            (click)="changePage(currentPage + 1)" 
+            [disabled]="currentPage === totalPages">
+            Next →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initial State -->
+  <div *ngIf="!searchPerformed" class="initial-state">
+    <div class="welcome-animation">
+      <div class="welcome-icon">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+          <path d="M7 15h.01"/>
+          <path d="M11 15h.01"/>
+        </svg>
+      </div>
+    </div>
+    <h3>Welcome to Transaction Viewer</h3>
+    <p>Enter an account number above to view transaction history</p>
+    <div class="example-box">
+      <span>Example:</span>
+      <code>123456</code>
+    </div>
+  </div>
+</div>

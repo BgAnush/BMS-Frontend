@@ -1,0 +1,36 @@
+<div class="manager-container">
+
+  <h2>🧑‍💼 Manager Credit Card Panel</h2>
+
+  <!-- 🔍 ENTER CARD ID -->
+  <div class="section">
+
+    <h3>Card Approval Actions</h3>
+
+    <input [(ngModel)]="cardId" placeholder="Enter Card ID" />
+
+    <button (click)="approve()">
+      ✅ Approve Card
+    </button>
+
+    <button (click)="reject()">
+      ❌ Reject Card
+    </button>
+
+  </div>
+
+  <hr />
+
+  <!-- 📊 RESULT -->
+  <div *ngIf="result">
+
+    <h3>Result</h3>
+
+    <p><b>Card No:</b> {{ result.cardNumber }}</p>
+    <p><b>Status:</b> {{ result.status }}</p>
+    <p><b>Type:</b> {{ result.type }}</p>
+    <p><b>Limit:</b> ₹{{ result.creditLimit }}</p>
+
+  </div>
+
+</div>

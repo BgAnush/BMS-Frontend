@@ -1,0 +1,107 @@
+<!-- emi-details.component.html -->
+<div class="emi-wrapper">
+  <div class="bg-shape shape-1"></div>
+  <div class="bg-shape shape-2"></div>
+
+  <div class="emi-container">
+    <!-- Header -->
+    <div class="page-header">
+      <button class="back-btn" routerLink="/user/my-loans">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+        Back to Loans
+      </button>
+      <div class="header-content">
+        <div class="header-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+        </div>
+        <h1>EMI Schedule</h1>
+        <p>Loan Number: <strong>{{ loanNumber }}</strong></p>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Fetching EMI schedule...</p>
+    </div>
+
+    <!-- EMIs Table -->
+    <div class="table-container" *ngIf="!isLoading && emis.length > 0">
+      <div class="summary-info-bar">
+        <div class="info-item">
+          <span class="info-label">Total EMIs</span>
+          <span class="info-value">{{ emis.length }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Paid EMIs</span>
+          <span class="info-value">{{ paidEmisCount }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Remaining</span>
+          <span class="info-value">{{ remainingEmisCount }}</span>
+        </div>
+        <button class="btn-refresh" (click)="loadEMIs()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+
+      <table class="emis-table">
+        <thead>
+          <tr>
+            <th>EMI No</th>
+            <th>Amount</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of emis" [class.paid-row]="e.status === 'PAID'">
+            <td class="emi-number">{{ e.emiNumber }}</td>
+            <td class="emi-amount">₹{{ e.amount | number:'1.2-2' }}</td>
+            <td class="emi-date">{{ e.dueDate | date:'mediumDate' }}</td>
+            <td>
+              <span class="status-badge" [class.status-paid]="e.status === 'PAID'"
+                    [class.status-pending]="e.status !== 'PAID'">
+                {{ e.status === 'PAID' ? '✓ PAID' : '⏳ PENDING' }}
+              </span>
+            </td>
+            <td>
+              <button class="btn-pay" 
+  (click)="payEMI(e.emiNumber)"
+  [disabled]="e.status === 'PAID' || !isPayable(e.dueDate, e.status)">
+  
+  {{ e.status === 'PAID' ? 'Paid' : 'Pay Now' }}
+</button>
+
+<small *ngIf="e.status !== 'PAID' && !isPayable(e.dueDate, e.status)" class="pay-hint">
+  Payment available within 30 days window
+</small>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- No Data State -->
+    <div class="empty-state" *ngIf="!isLoading && emis.length === 0">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <h3>No EMI Records Found</h3>
+      <p>No EMI schedule available for this loan.</p>
+    </div>
+  </div>
+</div>

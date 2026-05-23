@@ -1,0 +1,49 @@
+<div class="profile-wrapper">
+
+  <div *ngIf="loading" class="profile-card">
+    <h3>Loading user details...</h3>
+  </div>
+
+  <div *ngIf="errorMsg" class="error">
+    {{ errorMsg }}
+  </div>
+
+  <div class="profile-card" *ngIf="!loading && user">
+    <h2>User Details</h2>
+
+    <div class="image-section">
+      <img
+        *ngIf="displayImageUrl; else defaultImg"
+        [src]="displayImageUrl"
+        class="profile-img"
+        alt="User Profile"
+      />
+      <ng-template #defaultImg>
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/149/149071.png"
+          class="profile-img"
+          alt="Default Profile"
+        />
+      </ng-template>
+    </div>
+
+    <div class="readonly">
+      <p><strong>Name:</strong> {{user?.fullName}}</p>
+      <p><strong>Customer ID:</strong> {{user?.customerId}}</p>
+      <p><strong>Email:</strong> {{user?.emailId}}</p>
+      <p><strong>Mobile:</strong> {{user?.mobileNumber}}</p>
+      <p><strong>Gender:</strong> {{user?.gender}}</p>
+      <p><strong>Date of Birth:</strong> {{user?.dateOfBirth}}</p>
+      <p><strong>Account Number:</strong> {{user?.accountNumber}}</p>
+      <p><strong>Address:</strong> {{user?.address}}</p>
+      <p><strong>About:</strong> {{user?.about}}</p>
+    </div>
+
+    <hr />
+
+    <div class="actions">
+      <button (click)="goBack()" class="btn-back">Back</button>
+      <button (click)="editUser()" class="btn-edit">Edit</button>
+    </div>
+  </div>
+</div>

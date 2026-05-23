@@ -1,0 +1,248 @@
+<div class="transaction-container">
+  <!-- Header Section -->
+  <div class="header">
+    <div class="header-content">
+      <div class="title-section">
+        <h1>
+          <span class="icon">💳</span>
+          Credit Card Transactions
+        </h1>
+        <p class="subtitle">Manage your card payments and transaction history</p>
+      </div>
+      <button class="back-button" routerLink="/user/credit-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid">
+    
+    
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-info">
+        <span class="stat-label">Total Payments</span>
+        <span class="stat-value">{{ stats.totalPayments }}</span>
+      </div>
+    </div>
+    
+    
+    <div class="stat-card">
+      <div class="stat-icon">🔄</div>
+      <div class="stat-info">
+        <span class="stat-label">Transactions</span>
+        <span class="stat-value">{{ stats.transactionCount }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Grid -->
+  <div class="content-grid">
+    <!-- Transaction Form -->
+    <div class="form-section">
+      <div class="section-header">
+        <h2>New Transaction</h2>
+        <span class="badge">Form</span>
+      </div>
+      
+      <form (ngSubmit)="makePayment()" class="transaction-form">
+        <div class="form-group">
+          <label>
+            <span class="label-icon">💳</span>
+            Card Number
+          </label>
+          <input 
+            type="text" 
+            [(ngModel)]="form.cardNumber" 
+            name="cardNumber"
+            placeholder="Enter 16-digit card number"
+            [disabled]="loading"
+            class="form-control"
+            maxlength="19"
+          />
+          <small class="input-hint">Enter the card number for transaction</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>
+              <span class="label-icon">🔒</span>
+              PIN
+            </label>
+            <input 
+              type="password" 
+              [(ngModel)]="form.pin" 
+              name="pin"
+              placeholder="Enter 4-digit PIN"
+              [disabled]="loading"
+              class="form-control"
+              maxlength="6"
+            />
+          </div>
+
+          <div class="form-group">
+            <label>
+              <span class="label-icon">💰</span>
+              Amount
+            </label>
+            <input 
+              type="number" 
+              [(ngModel)]="form.amount" 
+              name="amount"
+              placeholder="Enter amount"
+              [disabled]="loading"
+              class="form-control"
+              step="0.01"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span class="label-icon">🏪</span>
+            Merchant
+          </label>
+          <input 
+            type="text" 
+            [(ngModel)]="form.merchant" 
+            name="merchant"
+            placeholder="Enter merchant name"
+            [disabled]="loading"
+            class="form-control"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>
+            <span class="label-icon">📝</span>
+            Transaction Type
+          </label>
+          <div class="type-selector">
+            <button
+              *ngFor="let type of transactionTypes"
+              type="button"
+              class="type-option"
+              [class.active]="form.type === type.value"
+              [style.border-color]="form.type === type.value ? type.color : '#e2e8f0'"
+              (click)="form.type = type.value"
+            >
+              <span class="type-icon">{{ type.icon }}</span>
+              <span class="type-label">{{ type.label }}</span>
+            </button>
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          class="submit-button"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading" class="button-content">
+            <span>💸</span>
+            Process Transaction
+          </span>
+          <span *ngIf="loading" class="loading-spinner">
+            <span class="spinner"></span>
+            Processing...
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="history-section">
+      <div class="section-header">
+        <h2>Transaction History</h2>
+        <button class="filter-toggle" (click)="toggleFilters()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M4 6h16M8 12h8m-4 6h4"/>
+          </svg>
+          Filters
+        </button>
+      </div>
+
+      <!-- Filters Panel -->
+      <div class="filters-panel" *ngIf="showFilters">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label>Transaction Type</label>
+            <select [(ngModel)]="filters.type" class="filter-select">
+              <option value="">All Types</option>
+              <option *ngFor="let type of transactionTypes" [value]="type.value">
+                {{ type.label }}
+              </option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label>Min Amount</label>
+            <input type="number" [(ngModel)]="filters.minAmount" placeholder="Min" class="filter-input" />
+          </div>
+
+          <div class="filter-group">
+            <label>Max Amount</label>
+            <input type="number" [(ngModel)]="filters.maxAmount" placeholder="Max" class="filter-input" />
+          </div>
+
+          <div class="filter-group">
+            <label>From Date</label>
+            <input type="date" [(ngModel)]="filters.dateFrom" class="filter-input" />
+          </div>
+
+          <div class="filter-group">
+            <label>To Date</label>
+            <input type="date" [(ngModel)]="filters.dateTo" class="filter-input" />
+          </div>
+
+          <button class="reset-filters" (click)="resetFilters()">Reset</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div class="loading-state" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading transactions...</p>
+      </div>
+
+      <!-- Transactions List -->
+      <div class="transactions-list" *ngIf="!loading">
+        <div class="transaction-item" *ngFor="let transaction of getFilteredTransactions()">
+          <div class="transaction-icon" [style.background]="transactionTypes.find(t => t.value === transaction.type)?.color + '20'">
+            <span>{{ getTransactionIcon(transaction.type) }}</span>
+          </div>
+          
+          <div class="transaction-details">
+            <div class="transaction-header">
+              <span class="transaction-merchant">{{ transaction.merchant }}</span>
+              <span class="transaction-amount" [class.negative]="isDebitTransaction(transaction.type)">
+                {{ getTransactionDisplayAmount(transaction) }}
+              </span>
+            </div>
+            
+            <div class="transaction-meta">
+              <span class="transaction-type">{{ getTransactionLabel(transaction.type) }}</span>
+              <span class="transaction-date">{{ formatDate(transaction.date) }}</span>
+              <span class="status-badge" [class]="getStatusClass(transaction.status)">
+                {{ transaction.status }}
+              </span>
+            </div>
+            
+            <div class="transaction-footer" *ngIf="transaction.cardNumber">
+              <span class="card-info">Card: ****{{ transaction.cardNumber.slice(-4) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="empty-state" *ngIf="getFilteredTransactions().length === 0">
+          <div class="empty-icon">📭</div>
+          <h3>No transactions found</h3>
+          <p>Your transaction history will appear here</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

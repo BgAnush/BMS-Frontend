@@ -1,0 +1,48 @@
+<div class="account-wrapper">
+  <div class="header-section">
+    <h2>🏦 Manager - User Accounts</h2>
+  </div>
+
+  <div class="status-box" *ngIf="loading">
+    <p class="loading-text">Fetching account details...</p>
+  </div>
+
+  <div class="status-box error" *ngIf="errorMsg">
+    <p>{{ errorMsg }}</p>
+  </div>
+
+  <ng-container *ngIf="accounts$ | async as accounts">
+    
+    <table *ngIf="!loading && accounts.length > 0" class="styled-table">
+      <thead>
+        <tr>
+          <th>Account No</th>
+          <th>User ID</th>
+          <th>Account Type</th>
+          <th>Balance</th>
+          <th>Branch Location</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let acc of accounts">
+          <td><strong>{{ acc.accountNumber }}</strong></td>
+          <td>{{ acc.userId }}</td>
+          <td>{{ acc.accType }}</td>
+          <td class="balance-cell">₹ {{ acc.balance | number:'1.2-2' }}</td>
+          <td>{{ acc.branchLocation }}</td>
+          <td>
+            <span class="status-badge" [ngClass]="acc.active ? 'active' : 'inactive'">
+              {{ acc.active ? 'Active' : 'Inactive' }}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="status-box" *ngIf="!loading && accounts.length === 0 && !errorMsg">
+      <p>No accounts found for this user.</p>
+    </div>
+
+  </ng-container>
+</div>

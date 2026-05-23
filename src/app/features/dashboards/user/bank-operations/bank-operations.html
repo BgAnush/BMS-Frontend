@@ -1,0 +1,52 @@
+<div class="bank-container">
+  <h2>Bank Operations</h2>
+
+  <!-- Deposit -->
+  <div class="card">
+    <h3>Deposit</h3>
+    <input 
+      type="number"
+      [(ngModel)]="depositAmount"
+      [disabled]="isProcessing"
+      placeholder="Enter amount">
+
+    <button (click)="deposit()" [disabled]="isProcessing">
+      {{ isProcessing ? 'Processing...' : 'Deposit' }}
+    </button>
+  </div>
+
+  <!-- Withdraw -->
+  <div class="card">
+    <h3>Withdraw</h3>
+    <input 
+      type="number"
+      [(ngModel)]="withdrawAmount"
+      [disabled]="isProcessing"
+      placeholder="Enter amount">
+
+    <button (click)="withdraw()" [disabled]="isProcessing">
+      {{ isProcessing ? 'Processing...' : 'Withdraw' }}
+    </button>
+  </div>
+
+  <!-- Transfer -->
+  <div class="card">
+    <h3>Transfer</h3>
+
+    <input 
+      type="text"
+      [(ngModel)]="targetAccount"
+      [disabled]="isProcessing"
+      placeholder="Target Account Number">
+
+    <input 
+      type="number"
+      [(ngModel)]="transferAmount"
+      [disabled]="isProcessing"
+      placeholder="Amount">
+
+    <button (click)="transfer()" [disabled]="isProcessing">
+      {{ isProcessing ? 'Processing...' : 'Transfer' }}
+    </button>
+  </div>
+</div>

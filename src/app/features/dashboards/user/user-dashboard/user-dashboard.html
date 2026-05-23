@@ -1,0 +1,243 @@
+<!-- user-dashboard.html -->
+<div class="dashboard">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="url(#grad1)" stroke-width="3" stroke-dasharray="8 6"/>
+          <path d="M50 20 L50 80 M30 35 L70 35 M30 50 L70 50 M30 65 L70 65" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="12" fill="url(#grad1)"/>
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4facfe"/>
+              <stop offset="100%" stop-color="#00f2fe"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>BMS Bank</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item" routerLink="/user/profile">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>My Profile</span>
+      </button>
+
+      <button class="nav-item" routerLink="/user/account">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span>My Account</span>
+      </button>
+
+      <button class="nav-item" routerLink="/user/transactions">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="12 2 12 7 9 7"/>
+          <polyline points="12 2 12 7 15 7"/>
+          <path d="M22 13.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/>
+          <polyline points="18 15 21 18 18 21"/>
+          <line x1="21" y1="18" x2="12" y2="18"/>
+        </svg>
+        <span>Transaction History</span>
+      </button>
+
+      <button class="nav-item" routerLink="/user/my-loans">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>My Loans</span>
+      </button>
+
+      <button class="nav-item" routerLink="/user/loan/apply">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span>Apply Loan</span>
+      </button>
+
+      <button class="nav-item" routerLink="/user/credit-card">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span>Credit Card</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" (click)="logout()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="welcome-section">
+        <h1>Welcome Back</h1>
+        <p class="greeting">Manage your finances with ease</p>
+      </div>
+      <div class="user-avatar" routerLink="/user/profile">
+        <span>U</span>
+      </div>
+    </div>
+
+    <!-- Stats Cards (Credit Limit Removed) -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-info">
+          <h3>Total Balance</h3>
+          <p class="stat-value">₹{{ accountBalance | number:'1.2-2' }}</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-info">
+          <h3>Active Loans</h3>
+          <p class="stat-value">{{ activeLoansCount }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bank Operations Section with Dropdown -->
+    <div class="section-card">
+      <div class="card-header">
+        <h2>Bank Operations</h2>
+        <p>Select an operation to get started</p>
+      </div>
+
+      <!-- Operation Dropdown -->
+      <div class="operation-selector">
+        <label class="selector-label">Choose Operation</label>
+        <select class="operation-dropdown" [(ngModel)]="selectedOperation" (change)="onOperationChange()">
+          <option value="" disabled selected>-- Select Operation --</option>
+          <option value="deposit">💰 Deposit Money</option>
+          <option value="withdraw">💸 Withdraw Money</option>
+          <option value="transfer">🔄 Transfer Money</option>
+        </select>
+      </div>
+
+      <!-- Deposit Form (Conditional) -->
+      <div class="operation-form" *ngIf="selectedOperation === 'deposit'">
+        <div class="operation-card deposit-card">
+          <div class="operation-icon deposit-icon">💰</div>
+          <h3>Deposit Money</h3>
+          <p class="operation-desc">Add funds to your account securely</p>
+          <div class="input-group">
+            <label>Amount (₹)</label>
+            <input 
+              type="number" 
+              [(ngModel)]="depositAmount" 
+              placeholder="Enter amount to deposit"
+              class="operation-input"
+            >
+          </div>
+          <button (click)="deposit()" class="btn-deposit">Deposit Now</button>
+        </div>
+      </div>
+
+      <!-- Withdraw Form (Conditional) -->
+      <div class="operation-form" *ngIf="selectedOperation === 'withdraw'">
+        <div class="operation-card withdraw-card">
+          <div class="operation-icon withdraw-icon">💸</div>
+          <h3>Withdraw Money</h3>
+          <p class="operation-desc">Withdraw funds from your account</p>
+          <div class="input-group">
+            <label>Amount (₹)</label>
+            <input 
+              type="number" 
+              [(ngModel)]="withdrawAmount" 
+              placeholder="Enter amount to withdraw"
+              class="operation-input"
+            >
+          </div>
+          <button (click)="withdraw()" class="btn-withdraw">Withdraw Now</button>
+        </div>
+      </div>
+
+      <!-- Transfer Form (Conditional) -->
+      <div class="operation-form" *ngIf="selectedOperation === 'transfer'">
+        <div class="operation-card transfer-card">
+          <div class="operation-icon transfer-icon">🔄</div>
+          <h3>Transfer Money</h3>
+          <p class="operation-desc">Send money to other accounts</p>
+          <div class="input-group">
+            <label>Target Account Number</label>
+            <input 
+              type="text" 
+              [(ngModel)]="targetAccount" 
+              placeholder="Enter account number"
+              class="operation-input"
+            >
+          </div>
+          <div class="input-group">
+            <label>Amount (₹)</label>
+            <input 
+              type="number" 
+              [(ngModel)]="transferAmount" 
+              placeholder="Enter amount to transfer"
+              class="operation-input"
+            >
+          </div>
+          <button (click)="transfer()" class="btn-transfer">Transfer Now</button>
+        </div>
+      </div>
+
+      <!-- No Operation Selected Message -->
+      <div class="no-operation" *ngIf="!selectedOperation">
+        <div class="empty-state">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <p>Please select an operation from the dropdown above</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="section-card">
+        <div class="card-header">
+          <h2>Quick Actions</h2>
+          <p>Navigate to other services</p>
+        </div>
+        <div class="actions-grid">
+          <button routerLink="/user/my-loans" class="action-btn">
+            <span class="action-icon">📄</span>
+            <span>My Loans</span>
+          </button>
+          <button routerLink="/user/loan/apply" class="action-btn">
+            <span class="action-icon">➕</span>
+            <span>Apply Loan</span>
+          </button>
+          <button routerLink="/user/credit-card" class="action-btn">
+            <span class="action-icon">💳</span>
+            <span>Credit Card</span>
+          </button>
+          <button routerLink="/user/transactions" class="action-btn">
+            <span class="action-icon">📊</span>
+            <span>Transactions</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

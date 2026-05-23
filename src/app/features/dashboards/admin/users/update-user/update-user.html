@@ -1,0 +1,39 @@
+<div class="profile-wrapper">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="profile-card">
+    <h3>Loading user...</h3>
+  </div>
+
+  <!-- Form -->
+  <div class="profile-card" *ngIf="!loading && user">
+
+    <h2>Update User</h2>
+
+    <p class="success" *ngIf="successMsg">{{ successMsg }}</p>
+    <p class="error" *ngIf="errorMsg">{{ errorMsg }}</p>
+
+    <form (ngSubmit)="updateUser()">
+
+      <label>Full Name</label>
+      <input [(ngModel)]="user.fullName" name="fullName" required />
+
+      <label>Mobile Number</label>
+      <input [(ngModel)]="user.mobileNumber" name="mobileNumber" />
+
+      <label>Address</label>
+      <input [(ngModel)]="user.address" name="address" />
+
+      <label>About</label>
+      <textarea [(ngModel)]="user.about" name="about"></textarea>
+
+      <div class="actions">
+        <button type="submit">Update</button>
+        <button type="button" (click)="cancel()">Cancel</button>
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

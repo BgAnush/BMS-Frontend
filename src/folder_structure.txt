@@ -1,0 +1,250 @@
+Folder PATH listing
+Volume serial number is DC36-0FDD
+C:.
+¦   folder_structure.txt
+¦   index.html
+¦   main.ts
+¦   structure.txt
+¦   styles.css
+¦   
++---app
+    ¦   app.config.ts
+    ¦   app.css
+    ¦   app.html
+    ¦   app.routes.ts
+    ¦   app.spec.ts
+    ¦   app.ts
+    ¦   
+    +---core
+    ¦   ¦   core-module.ts
+    ¦   ¦   
+    ¦   +---guards
+    ¦   ¦       auth-guard.spec.ts
+    ¦   ¦       auth-guard.ts
+    ¦   ¦       
+    ¦   +---interceptors
+    ¦   ¦       token-interceptor.spec.ts
+    ¦   ¦       token-interceptor.ts
+    ¦   ¦       
+    ¦   +---services
+    ¦           account.service.ts
+    ¦           auth.service.ts
+    ¦           auth.spec.ts
+    ¦           credit-card.service.ts
+    ¦           loan.service.ts
+    ¦           session.spec.ts
+    ¦           session.ts
+    ¦           transaction.service.ts
+    ¦           transaction.spec.ts
+    ¦           user.service.ts
+    ¦           
+    +---features
+    ¦   +---auth
+    ¦   ¦   ¦   auth-module.ts
+    ¦   ¦   ¦   auth-routing-module.ts
+    ¦   ¦   ¦   
+    ¦   ¦   +---login
+    ¦   ¦   ¦       login.css
+    ¦   ¦   ¦       login.html
+    ¦   ¦   ¦       login.spec.ts
+    ¦   ¦   ¦       login.ts
+    ¦   ¦   ¦       
+    ¦   ¦   +---register
+    ¦   ¦           register.css
+    ¦   ¦           register.html
+    ¦   ¦           register.spec.ts
+    ¦   ¦           register.ts
+    ¦   ¦           
+    ¦   +---dashboards
+    ¦       +---admin
+    ¦       ¦   +---accounts
+    ¦       ¦   ¦   +---account-create
+    ¦       ¦   ¦   ¦       account-create.css
+    ¦       ¦   ¦   ¦       account-create.html
+    ¦       ¦   ¦   ¦       account-create.spec.ts
+    ¦       ¦   ¦   ¦       account-create.ts
+    ¦       ¦   ¦   ¦       
+    ¦       ¦   ¦   +---account-details
+    ¦       ¦   ¦   ¦       account-details.css
+    ¦       ¦   ¦   ¦       account-details.html
+    ¦       ¦   ¦   ¦       account-details.spec.ts
+    ¦       ¦   ¦   ¦       account-details.ts
+    ¦       ¦   ¦   ¦       
+    ¦       ¦   ¦   +---account-edit
+    ¦       ¦   ¦   ¦       account-edit.css
+    ¦       ¦   ¦   ¦       account-edit.html
+    ¦       ¦   ¦   ¦       account-edit.spec.ts
+    ¦       ¦   ¦   ¦       account-edit.ts
+    ¦       ¦   ¦   ¦       
+    ¦       ¦   ¦   +---account-list
+    ¦       ¦   ¦           account-list.css
+    ¦       ¦   ¦           account-list.html
+    ¦       ¦   ¦           account-list.spec.ts
+    ¦       ¦   ¦           account-list.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---admin-dashboard
+    ¦       ¦   ¦       admin-dashboard.css
+    ¦       ¦   ¦       admin-dashboard.html
+    ¦       ¦   ¦       admin-dashboard.spec.ts
+    ¦       ¦   ¦       admin-dashboard.ts
+    ¦       ¦   ¦       
+    ¦       ¦   +---credit-card
+    ¦       ¦   ¦       credit-card-admin.html
+    ¦       ¦   ¦       credit-card-admin.ts
+    ¦       ¦   ¦       
+    ¦       ¦   +---emi
+    ¦       ¦   ¦   +---all-emis
+    ¦       ¦   ¦           all-emis.html
+    ¦       ¦   ¦           all-emis.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---loans
+    ¦       ¦   ¦   +---all-loans
+    ¦       ¦   ¦           all-loans.html
+    ¦       ¦   ¦           all-loans.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---transactions
+    ¦       ¦   ¦   +---account-transactions
+    ¦       ¦   ¦   ¦       account-transactions.css
+    ¦       ¦   ¦   ¦       account-transactions.html
+    ¦       ¦   ¦   ¦       acount-transactions.ts
+    ¦       ¦   ¦   ¦       
+    ¦       ¦   ¦   +---all-transactions
+    ¦       ¦   ¦           all-transactions.css
+    ¦       ¦   ¦           all-transactions.html
+    ¦       ¦   ¦           all-transactions.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---users
+    ¦       ¦       +---update-user
+    ¦       ¦       ¦       update-user.css
+    ¦       ¦       ¦       update-user.html
+    ¦       ¦       ¦       update-user.spec.ts
+    ¦       ¦       ¦       update-user.ts
+    ¦       ¦       ¦       
+    ¦       ¦       +---user-details
+    ¦       ¦       ¦       user-details.css
+    ¦       ¦       ¦       user-details.html
+    ¦       ¦       ¦       user-details.spec.ts
+    ¦       ¦       ¦       user-details.ts
+    ¦       ¦       ¦       
+    ¦       ¦       +---user-list
+    ¦       ¦               user-list.css
+    ¦       ¦               user-list.html
+    ¦       ¦               user-list.spec.ts
+    ¦       ¦               user-list.ts
+    ¦       ¦               
+    ¦       +---manager
+    ¦       ¦   +---account
+    ¦       ¦   ¦   +---account
+    ¦       ¦   ¦           account.css
+    ¦       ¦   ¦           account.html
+    ¦       ¦   ¦           account.spec.ts
+    ¦       ¦   ¦           account.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---credit-card
+    ¦       ¦   ¦       manager.html
+    ¦       ¦   ¦       manager.ts
+    ¦       ¦   ¦       
+    ¦       ¦   +---loans
+    ¦       ¦   ¦   +---All Loans
+    ¦       ¦   ¦   ¦       all-loans.html
+    ¦       ¦   ¦   ¦       AllLoans.ts
+    ¦       ¦   ¦   ¦       
+    ¦       ¦   ¦   +---Pending Loans
+    ¦       ¦   ¦           pending-loans.html
+    ¦       ¦   ¦           PendingLoans.ts
+    ¦       ¦   ¦           
+    ¦       ¦   +---manager-dashboard
+    ¦       ¦           manager-dashboard.css
+    ¦       ¦           manager-dashboard.html
+    ¦       ¦           manager-dashboard.spec.ts
+    ¦       ¦           manager-dashboard.ts
+    ¦       ¦           
+    ¦       +---user
+    ¦           +---bank-operations
+    ¦           ¦       bank-operations.css
+    ¦           ¦       bank-operations.html
+    ¦           ¦       bank-operations.spec.ts
+    ¦           ¦       bank-operations.ts
+    ¦           ¦       
+    ¦           +---bank-transactions
+    ¦           ¦       bank-transactions.css
+    ¦           ¦       bank-transactions.html
+    ¦           ¦       bank-transactions.spec.ts
+    ¦           ¦       bank-transactions.ts
+    ¦           ¦       
+    ¦           +---credit-card
+    ¦           ¦   +---credit-card-dashboard
+    ¦           ¦   ¦       credit-card-dashboard.html
+    ¦           ¦   ¦       credit-card-dashboard.ts
+    ¦           ¦   ¦       
+    ¦           ¦   +---credit-card-transaction
+    ¦           ¦           credit-card-transaction.css
+    ¦           ¦           credit-card-transaction.html
+    ¦           ¦           credit-card-transaction.ts
+    ¦           ¦           
+    ¦           +---Loans
+    ¦           ¦   +---Apply Loans
+    ¦           ¦   ¦       apply-loan.css
+    ¦           ¦   ¦       apply-loan.html
+    ¦           ¦   ¦       apply-loan.ts
+    ¦           ¦   ¦       
+    ¦           ¦   +---EMI Payment View
+    ¦           ¦   +---Loan Details
+    ¦           ¦   ¦       loan-details.css
+    ¦           ¦   ¦       loan-details.html
+    ¦           ¦   ¦       loan-details.ts
+    ¦           ¦   ¦       
+    ¦           ¦   +---My Loans
+    ¦           ¦           my-loans.html
+    ¦           ¦           my-loans.ts
+    ¦           ¦           
+    ¦           +---profile
+    ¦           ¦   +---account
+    ¦           ¦   ¦       account.css
+    ¦           ¦   ¦       account.html
+    ¦           ¦   ¦       account.ts
+    ¦           ¦   ¦       
+    ¦           ¦   +---update-profile
+    ¦           ¦   ¦       update-profile.css
+    ¦           ¦   ¦       update-profile.html
+    ¦           ¦   ¦       update-profile.spec.ts
+    ¦           ¦   ¦       update-profile.ts
+    ¦           ¦   ¦       
+    ¦           ¦   +---user-profile
+    ¦           ¦           user-profile.css
+    ¦           ¦           user-profile.html
+    ¦           ¦           user-profile.service.ts
+    ¦           ¦           user-profile.spec.ts
+    ¦           ¦           user-profile.ts
+    ¦           ¦           
+    ¦           +---user-dashboard
+    ¦                   user-dashboard.css
+    ¦                   user-dashboard.html
+    ¦                   user-dashboard.spec.ts
+    ¦                   user-dashboard.ts
+    ¦                   
+    +---layout
+    ¦   ¦   layout-module.ts
+    ¦   ¦   
+    ¦   +---home
+    ¦   ¦       home.css
+    ¦   ¦       home.html
+    ¦   ¦       home.spec.ts
+    ¦   ¦       home.ts
+    ¦   ¦       
+    ¦   +---splash
+    ¦           splash.css
+    ¦           splash.html
+    ¦           splash.spec.ts
+    ¦           splash.ts
+    ¦           
+    +---shared
+        ¦   shared-module.ts
+        ¦   
+        +---toast
+                toast.css
+                toast.html
+                toast.service.ts
+                toast.spec.ts
+                toast.ts
+                

@@ -1,0 +1,254 @@
+<div class="accounts-container">
+  <!-- Toast Notification -->
+  <div class="toast-container" [class.show]="toastMessage" [class.success]="toastType === 'success'" [class.error]="toastType === 'error'" [class.info]="toastType === 'info'">
+    <div class="toast-content">
+      <span class="toast-icon">
+        <svg *ngIf="toastType === 'success'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <svg *ngIf="toastType === 'error'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <svg *ngIf="toastType === 'info'" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+      </span>
+      <span class="toast-message">{{ toastMessage }}</span>
+      <button class="toast-close" (click)="hideToast()">✕</button>
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <div class="header-section">
+    <div class="header-content">
+      <div class="title-area">
+        <div class="icon-wrapper">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <div>
+          <h2>Accounts Management</h2>
+          <p>View and manage all bank accounts</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        
+        <div class="stats-badge">
+          <span class="stat-number">{{ filteredAccounts.length }}</span>
+          <span class="stat-label">Total Accounts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="search-section">
+    <div class="search-wrapper">
+      <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onSearchChange()"
+        placeholder="Search by account number, user ID, or branch..."
+        class="search-input"
+      />
+      <button *ngIf="searchTerm" class="clear-search" (click)="searchTerm = ''; onSearchChange()">✕</button>
+    </div>
+    
+    <div class="filter-group">
+      <button class="filter-btn" [class.active]="filterType === 'all'" (click)="setFilterType('all')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="22 3 2 3 10 13 10 21 14 18 14 13 22 3"/>
+        </svg>
+        All
+      </button>
+      <button class="filter-btn" [class.active]="filterType === 'savings'" (click)="setFilterType('savings')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+        Savings
+      </button>
+      <button class="filter-btn" [class.active]="filterType === 'current'" (click)="setFilterType('current')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+        </svg>
+        Current
+      </button>
+    </div>
+    
+    <button *ngIf="searchTerm || filterType !== 'all'" class="clear-filters-btn" (click)="clearFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="spinner"></div>
+    <p>Loading accounts...</p>
+  </div>
+
+  <!-- Table Container -->
+  <div class="table-container" *ngIf="!loading && filteredAccounts.length > 0">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Acc No</th>
+            <th>User ID</th>
+            <th>Balance</th>
+            <th>Account Type</th>
+            <th>Interest Rate</th>
+            <th>Status</th>
+            <th>Opening Date</th>
+            <th>Branch</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let acc of filteredAccounts">
+            <td class="account-number">{{ acc.accountNumber }}</td>
+            <td>{{ acc.userId }}</td>
+            <td class="amount" [class.positive]="acc.balance > 0" [class.negative]="acc.balance < 0">
+              {{ formatCurrency(acc.balance) }}
+            </td>
+            <td>
+              <span class="account-type-badge" [class]="getAccountTypeClass(acc.accType)">
+                {{ acc.accType }}
+              </span>
+            </td>
+            <td>{{ acc.interestRate }}%</td>
+            <td>
+              <span class="status-badge" [class]="getStatusClass(acc.active)">
+                {{ acc.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>{{ acc.openingDate | date:'dd/MM/yyyy' }}</td>
+            <td>{{ acc.branchLocation }}</td>
+            <td>
+              <div class="action-buttons">
+                <button class="action-btn view-btn" (click)="view(acc)" title="View Details">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                  View
+                </button>
+                <button class="action-btn edit-btn" (click)="edit(acc)" title="Edit Account">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 3l4 4-7 7H10v-4l7-7z"/>
+                    <path d="M4 20h16"/>
+                  </svg>
+                  Edit
+                </button>
+                <button class="action-btn delete-btn" (click)="confirmDelete(acc)" title="Delete Account">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="!loading && filteredAccounts.length === 0">
+    <div class="empty-icon">🏦</div>
+    <h3>No accounts found</h3>
+    <p *ngIf="searchTerm || filterType !== 'all'">Try adjusting your search or filter criteria</p>
+    <p *ngIf="!searchTerm && filterType === 'all'">No bank accounts have been created yet</p>
+    <button class="reset-btn" (click)="clearFilters()">Clear Filters</button>
+  </div>
+
+  <!-- View Account Modal -->
+  <div class="modal-overlay" *ngIf="showModal && modalMode === 'view'" (click)="closeModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Account Details</h3>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      
+      <div class="modal-body" *ngIf="selectedAccount">
+        <div class="detail-row">
+          <div class="detail-label">Account Number</div>
+          <div class="detail-value">{{ selectedAccount.accountNumber }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">User ID</div>
+          <div class="detail-value">{{ selectedAccount.userId }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Balance</div>
+          <div class="detail-value amount" [class.positive]="selectedAccount.balance > 0" [class.negative]="selectedAccount.balance < 0">
+            {{ formatCurrency(selectedAccount.balance) }}
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Account Type</div>
+          <div class="detail-value">{{ selectedAccount.accType }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Interest Rate</div>
+          <div class="detail-value">{{ selectedAccount.interestRate }}%</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Status</div>
+          <div class="detail-value">
+            <span class="status-badge" [class]="getStatusClass(selectedAccount.active)">
+              {{ selectedAccount.active ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Opening Date</div>
+          <div class="detail-value">{{ selectedAccount.openingDate | date:'fullDate' }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Branch Location</div>
+          <div class="detail-value">{{ selectedAccount.branchLocation }}</div>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="modal-btn cancel" (click)="closeModal()">Close</button>
+        <button class="modal-btn edit" (click)="edit(selectedAccount)">Edit Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" *ngIf="showModal && modalMode === 'delete'" (click)="closeModal()">
+    <div class="modal-content delete-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header delete-header">
+        <h3>Confirm Delete</h3>
+        <button class="modal-close" (click)="closeModal()">✕</button>
+      </div>
+      
+      <div class="modal-body" *ngIf="selectedAccount">
+        <div class="delete-icon">⚠️</div>
+        <p>Are you sure you want to delete account <strong>{{ selectedAccount.accountNumber }}</strong>?</p>
+        <p class="delete-warning">This action cannot be undone. All associated data will be permanently removed.</p>
+      </div>
+      
+      <div class="modal-footer">
+        <button class="modal-btn cancel" (click)="closeModal()">Cancel</button>
+        <button class="modal-btn confirm delete-confirm" (click)="deleteAccount()">Delete Account</button>
+      </div>
+    </div>
+  </div>
+</div>

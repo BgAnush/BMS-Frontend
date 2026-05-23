@@ -1,0 +1,66 @@
+<div class="loan-container">
+
+  <h2>🟡 Pending Loan Requests</h2>
+
+  <button (click)="loadPendingLoans()">
+    🔄 Refresh
+  </button>
+
+  <hr />
+
+  <table border="1" width="100%" cellpadding="8">
+
+    <thead>
+      <tr>
+        <th>Loan No</th>
+        <th>User ID</th>
+        <th>Account</th>
+        <th>Amount</th>
+        <th>Type</th>
+        <th>Tenure</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let loan of loans">
+
+        <td>{{ loan.loanNumber }}</td>
+        <td>{{ loan.userId }}</td>
+        <td>{{ loan.accountNumber }}</td>
+        <td>₹{{ loan.loanAmount }}</td>
+        <td>{{ loan.loanType }}</td>
+        <td>{{ loan.tenureMonths }} months</td>
+        <td>
+          <span style="color: orange;">
+            {{ loan.status }}
+          </span>
+        </td>
+
+        <td>
+
+          <!-- ✅ APPROVE -->
+          <button (click)="approveLoan(loan.loanNumber)">
+            ✅ Approve
+          </button>
+
+          <!-- ❌ REJECT -->
+          <button (click)="rejectLoan(loan.loanNumber)">
+            ❌ Reject
+          </button>
+
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+
+  <p *ngIf="loans.length === 0">
+    No pending loans found.
+  </p>
+
+</div>

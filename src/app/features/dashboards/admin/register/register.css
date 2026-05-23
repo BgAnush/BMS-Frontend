@@ -1,0 +1,722 @@
+/* admin-register.component.css */
+
+/* -------------------------------------------------------------------------- 
+   1. CSS RESET & GLOBAL
+   -------------------------------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* -------------------------------------------------------------------------- 
+   2. MAIN CONTAINER & BACKGROUND
+   -------------------------------------------------------------------------- */
+.admin-register-wrapper {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 20% 30%, #0B0F19, #05070F);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  position: relative;
+  overflow-x: hidden;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+/* Animated Background Orbs */
+.bg-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.45;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.orb-1 {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.5), rgba(168, 85, 247, 0.2));
+  top: -200px;
+  left: -150px;
+  animation: floatOrb1 22s infinite alternate ease-in-out;
+}
+
+.orb-2 {
+  width: 550px;
+  height: 550px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.4), rgba(94, 224, 250, 0.15));
+  bottom: -180px;
+  right: -120px;
+  animation: floatOrb2 25s infinite alternate ease-in-out;
+}
+
+.orb-3 {
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(94, 224, 250, 0.35), rgba(59, 130, 246, 0.2));
+  top: 40%;
+  left: 60%;
+  transform: translate(-50%, -50%);
+  animation: floatOrb3 28s infinite alternate ease-in-out;
+}
+
+/* Grid Pattern */
+.bg-grid {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(94, 224, 250, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(94, 224, 250, 0.035) 1px, transparent 1px);
+  background-size: 55px 55px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Animations */
+@keyframes floatOrb1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(40px, -40px) scale(1.08); }
+}
+
+@keyframes floatOrb2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-50px, -30px) scale(1.1); }
+}
+
+@keyframes floatOrb3 {
+  0% { transform: translate(-50%, -50%) scale(1); }
+  100% { transform: translate(-45%, -55%) scale(1.05); }
+}
+
+/* -------------------------------------------------------------------------- 
+   3. GLASS CARD CONTAINER
+   -------------------------------------------------------------------------- */
+.glass-card {
+  position: relative;
+  z-index: 10;
+  max-width: 780px;
+  width: 100%;
+  background: rgba(12, 18, 34, 0.68);
+  backdrop-filter: blur(16px);
+  border-radius: 2.25rem;
+  border: 1px solid rgba(94, 224, 250, 0.25);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(94, 224, 250, 0.12) inset;
+  padding: 2.2rem 2rem;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+  border-color: rgba(94, 224, 250, 0.4);
+}
+
+/* -------------------------------------------------------------------------- 
+   4. HEADER SECTION
+   -------------------------------------------------------------------------- */
+.header-section {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo-wrapper {
+  display: inline-flex;
+  padding: 0.75rem;
+  background: rgba(94, 224, 250, 0.08);
+  border-radius: 2rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid rgba(94, 224, 250, 0.3);
+  transition: all 0.2s;
+}
+
+.logo-wrapper svg {
+  filter: drop-shadow(0 2px 5px rgba(94, 224, 250, 0.3));
+}
+
+.header-section h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  background: linear-gradient(125deg, #FFFFFF 0%, #C084FC 50%, #5EE0FA 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.5rem;
+}
+
+.header-section p {
+  color: #94A3B8;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+
+/* -------------------------------------------------------------------------- 
+   5. SUCCESS ALERT
+   -------------------------------------------------------------------------- */
+.alert-success {
+  background: linear-gradient(115deg, rgba(16, 185, 129, 0.18), rgba(6, 95, 70, 0.12));
+  border-left: 4px solid #10B981;
+  border-radius: 1.25rem;
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+  backdrop-filter: blur(6px);
+  animation: slideInAlert 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes slideInAlert {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.alert-icon {
+  width: 34px;
+  height: 34px;
+  background: #10B981;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+}
+
+.alert-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.alert-title {
+  color: #A7F3D0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.alert-id {
+  color: #ECFDF5;
+  font-weight: 800;
+  font-size: 1rem;
+  background: rgba(16, 185, 129, 0.2);
+  padding: 0.2rem 0.6rem;
+  border-radius: 2rem;
+  display: inline-block;
+  width: fit-content;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+
+.alert-close {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  color: #9CA3AF;
+  font-size: 1.6rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  line-height: 1;
+}
+
+.alert-close:hover {
+  background: rgba(248, 113, 113, 0.2);
+  color: #F87171;
+  transform: scale(1.05);
+}
+
+/* -------------------------------------------------------------------------- 
+   6. FORM STYLES
+   -------------------------------------------------------------------------- */
+.registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+/* Input Field Groups */
+.input-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.input-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #CBD5E1;
+  letter-spacing: 0.02em;
+  margin-left: 0.25rem;
+}
+
+.required {
+  color: #F97316;
+  margin-left: 3px;
+  font-weight: 700;
+}
+
+/* Input Container */
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-icon {
+  position: absolute;
+  left: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #5EE0FA;
+  opacity: 0.7;
+  z-index: 2;
+  transition: opacity 0.2s;
+}
+
+.input-container input,
+.input-container select,
+.input-container textarea {
+  width: 100%;
+  background: rgba(18, 25, 45, 0.85);
+  border: 1.5px solid rgba(71, 85, 105, 0.6);
+  border-radius: 1rem;
+  padding: 0.85rem 1rem 0.85rem 2.8rem;
+  color: #F1F5F9;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.25s ease;
+  font-family: inherit;
+  resize: vertical;
+  backdrop-filter: blur(4px);
+}
+
+.textarea-container {
+  align-items: flex-start;
+}
+
+.textarea-container .field-icon {
+  top: 1rem;
+}
+
+.input-container textarea {
+  padding-top: 0.9rem;
+  min-height: 85px;
+  line-height: 1.5;
+}
+
+/* Focus & hover states */
+.input-container input:hover:not(:focus),
+.input-container select:hover,
+.input-container textarea:hover {
+  border-color: rgba(94, 224, 250, 0.5);
+  background: rgba(24, 32, 58, 0.9);
+}
+
+.input-container input:focus,
+.input-container select:focus,
+.input-container textarea:focus {
+  outline: none;
+  border-color: #5EE0FA;
+  box-shadow: 0 0 0 3px rgba(94, 224, 250, 0.2);
+  background: rgba(24, 32, 58, 0.98);
+}
+
+.input-container input.error,
+.input-container select.error,
+.input-container textarea.error {
+  border-color: #F87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+}
+
+/* Toggle Password */
+.toggle-password {
+  position: absolute;
+  right: 1rem;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94A3B8;
+  transition: all 0.2s;
+  padding: 0;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.toggle-password:hover {
+  color: #5EE0FA;
+  background: rgba(94, 224, 250, 0.1);
+}
+
+/* -------------------------------------------------------------------------- 
+   7. PASSWORD STRENGTH METER
+   -------------------------------------------------------------------------- */
+.password-strength {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.3rem;
+}
+
+.strength-bar {
+  height: 6px;
+  flex: 1;
+  background: #2D3A5E;
+  border-radius: 6px;
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.strength-bar.weak {
+  background: linear-gradient(90deg, #EF4444, #F97316);
+  box-shadow: 0 0 6px #EF4444;
+  width: 33%;
+}
+
+.strength-bar.medium {
+  background: linear-gradient(90deg, #F59E0B, #FBBF24);
+  box-shadow: 0 0 6px #F59E0B;
+  width: 66%;
+}
+
+.strength-bar.strong {
+  background: linear-gradient(90deg, #10B981, #34D399);
+  box-shadow: 0 0 8px #10B981;
+  width: 100%;
+}
+
+.strength-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 55px;
+  text-align: right;
+}
+
+.password-hint {
+  font-size: 0.7rem;
+  color: #6B7280;
+  margin-top: 0.2rem;
+}
+
+/* -------------------------------------------------------------------------- 
+   8. GENDER RADIO GROUP
+   -------------------------------------------------------------------------- */
+.gender-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.gender-option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1.5px solid rgba(71, 85, 105, 0.5);
+  border-radius: 1rem;
+  padding: 0.7rem 0.5rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  color: #CBD5E1;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.gender-option input {
+  display: none;
+}
+
+.gender-option.active {
+  background: rgba(94, 224, 250, 0.18);
+  border-color: #5EE0FA;
+  color: #A5F3FC;
+  box-shadow: 0 0 12px rgba(94, 224, 250, 0.25);
+  transform: scale(1.01);
+}
+
+.gender-icon {
+  display: flex;
+  align-items: center;
+  font-size: 1.3rem;
+}
+
+/* -------------------------------------------------------------------------- 
+   9. FILE UPLOAD AREA
+   -------------------------------------------------------------------------- */
+.upload-area {
+  background: rgba(30, 41, 59, 0.5);
+  border: 2px dashed rgba(71, 85, 105, 0.7);
+  border-radius: 1rem;
+  padding: 1rem 1.2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.upload-area:hover {
+  border-color: #5EE0FA;
+  background: rgba(94, 224, 250, 0.08);
+  transform: translateY(-2px);
+}
+
+.upload-area.error {
+  border-color: #F87171;
+  background: rgba(248, 113, 113, 0.05);
+}
+
+.upload-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  color: #9CA3AF;
+}
+
+.upload-icon {
+  display: flex;
+  align-items: center;
+  color: #5EE0FA;
+}
+
+.upload-text {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+/* -------------------------------------------------------------------------- 
+   10. ERROR MESSAGES
+   -------------------------------------------------------------------------- */
+.error-message {
+  font-size: 0.7rem;
+  color: #F87171;
+  margin-top: 0.2rem;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* -------------------------------------------------------------------------- 
+   11. SUBMIT BUTTON
+   -------------------------------------------------------------------------- */
+.submit-btn {
+  margin-top: 0.8rem;
+  background: linear-gradient(105deg, #2563EB, #7C3AED);
+  border: none;
+  border-radius: 2rem;
+  padding: 1rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.submit-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transition: left 0.6s ease;
+}
+
+.submit-btn:hover::before {
+  left: 100%;
+}
+
+.submit-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 30px rgba(124, 58, 237, 0.45);
+  background: linear-gradient(105deg, #3B82F6, #8B5CF6);
+}
+
+.submit-btn:active {
+  transform: translateY(1px);
+}
+
+.submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+}
+
+.loader {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* -------------------------------------------------------------------------- 
+   12. FOOTER NOTE
+   -------------------------------------------------------------------------- */
+.footer-note {
+  margin-top: 1.8rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6B7280;
+  border-top: 1px solid rgba(71, 85, 105, 0.4);
+  padding-top: 1.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.footer-note p {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* -------------------------------------------------------------------------- 
+   13. RESPONSIVE DESIGN
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .admin-register-wrapper {
+    padding: 1.2rem;
+  }
+  
+  .glass-card {
+    padding: 1.5rem;
+    border-radius: 1.8rem;
+  }
+  
+  .header-section h1 {
+    font-size: 1.65rem;
+  }
+  
+  .gender-group {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  
+  .gender-option {
+    justify-content: center;
+  }
+  
+  .input-container input,
+  .input-container select,
+  .input-container textarea {
+    padding: 0.75rem 1rem 0.75rem 2.6rem;
+    font-size: 0.85rem;
+  }
+  
+  .orb-1, .orb-2, .orb-3 {
+    opacity: 0.3;
+  }
+}
+
+@media (max-width: 480px) {
+  .glass-card {
+    padding: 1.2rem;
+  }
+  
+  .logo-wrapper svg {
+    width: 44px;
+    height: 44px;
+  }
+  
+  .alert-success {
+    flex-wrap: wrap;
+    padding: 0.8rem;
+  }
+  
+  .alert-content {
+    width: 100%;
+  }
+  
+  .submit-btn {
+    padding: 0.85rem;
+  }
+  
+  .upload-content {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+/* -------------------------------------------------------------------------- 
+   14. UTILITIES & ACCESSIBILITY
+   -------------------------------------------------------------------------- */
+::selection {
+  background: rgba(94, 224, 250, 0.3);
+  color: white;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #F1F5F9;
+  -webkit-box-shadow: 0 0 0px 1000px #1E293B inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.7);
+  cursor: pointer;
+}
+
+/* Custom scrollbar for textareas */
+.input-container textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.input-container textarea::-webkit-scrollbar-track {
+  background: #1E293B;
+  border-radius: 10px;
+}
+
+.input-container textarea::-webkit-scrollbar-thumb {
+  background: #5EE0FA;
+  border-radius: 10px;
+}

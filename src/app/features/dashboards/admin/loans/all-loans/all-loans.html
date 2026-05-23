@@ -1,0 +1,362 @@
+<div class="loans-container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="title-section">
+        <div class="title-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 9L12 3L21 9L12 15L3 9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 12V16L12 20L19 16V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">Loan Management Dashboard</h1>
+          <p class="subtitle">View and manage all loan applications</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-refresh" (click)="refreshData()" [disabled]="loading">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4V10H17M1 20V14H7M3.51 9C4.73 5.61 8.09 3.19 12.07 3.5C16.79 3.88 20.42 7.69 20.61 12.41M20.49 15C19.27 18.39 15.91 20.81 11.93 20.5C7.21 20.12 3.58 16.31 3.39 11.59"/>
+          </svg>
+          Refresh
+        </button>
+        <button class="btn-export" (click)="exportToCSV()" [disabled]="loading || filteredLoans.length === 0">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15V19C21 19.5304 20.7893 20.0391 20.4142 20.4142C20.0391 20.7893 19.5304 21 19 21H5C4.46957 21 3.96086 20.7893 3.58579 20.4142C3.21071 20.0391 3 19.5304 3 19V15M7 10L12 15M12 15L17 10M12 15V3"/>
+          </svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="stats-grid" *ngIf="!loading && filteredLoans.length > 0">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Total Loans</label>
+        <div class="stat-value">{{ totalLoans | number }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M5.5 20v-2a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v2"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Active Users</label>
+        <div class="stat-value">{{ uniqueUsers | number }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Average Loan</label>
+        <div class="stat-value">{{ formatAmount(averageLoanAmount) }}</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3M21 3L12 12"/>
+          <path d="M21 3v6M21 3h-6"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <label>Total Value</label>
+        <div class="stat-value">{{ formatAmount(totalLoanAmount) }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search and Filters Section -->
+  <div class="filters-section">
+    <div class="filters-grid">
+      <!-- Search -->
+      <div class="filter-group search-group">
+        <label>Search</label>
+        <input 
+          type="text" 
+          class="filter-input"
+          [(ngModel)]="searchTerm" 
+          (input)="applyFilters()"
+          placeholder="Search by loan number, user ID or type..."
+          [disabled]="loading">
+      </div>
+
+      <!-- Loan Type Filter -->
+      <div class="filter-group">
+        <label>Loan Type</label>
+        <select [(ngModel)]="filterType" (change)="applyFilters()" class="filter-select" [disabled]="loading">
+          <option *ngFor="let type of loanTypes" [value]="type">{{ type }}</option>
+        </select>
+      </div>
+
+      <!-- Status Filter -->
+      <div class="filter-group">
+        <label>Status</label>
+        <select [(ngModel)]="filterStatus" (change)="applyFilters()" class="filter-select" [disabled]="loading">
+          <option *ngFor="let status of loanStatuses" [value]="status">{{ status }}</option>
+        </select>
+      </div>
+
+      <!-- Amount Range -->
+      <div class="filter-group amount-group">
+        <label>Amount Range</label>
+        <div class="amount-range">
+          <input 
+            type="number" 
+            class="amount-input"
+            [(ngModel)]="filterAmountRange.min" 
+            (input)="applyFilters()"
+            placeholder="Min"
+            [disabled]="loading">
+          <span class="range-separator">—</span>
+          <input 
+            type="number" 
+            class="amount-input"
+            [(ngModel)]="filterAmountRange.max" 
+            (input)="applyFilters()"
+            placeholder="Max"
+            [disabled]="loading">
+        </div>
+      </div>
+
+      <!-- Date Range -->
+      <div class="filter-group date-group">
+        <label>Applied Date</label>
+        <div class="date-range">
+          <input type="date" [(ngModel)]="dateRange.start" (change)="applyFilters()" class="date-input" [disabled]="loading">
+          <span class="range-arrow">→</span>
+          <input type="date" [(ngModel)]="dateRange.end" (change)="applyFilters()" class="date-input" [disabled]="loading">
+        </div>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button 
+        *ngIf="hasActiveFilters"
+        class="btn-clear" 
+        (click)="resetFilters()"
+        [disabled]="loading">
+        Clear All Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-state">
+    <div class="loader"></div>
+    <p>Loading loan records...</p>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredLoans.length === 0" class="empty-state">
+    <div class="empty-icon">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </svg>
+    </div>
+    <h3>No Loans Found</h3>
+    <p *ngIf="allLoans.length === 0">
+      No loan records available in the system.
+    </p>
+    <p *ngIf="allLoans.length > 0">
+      No loans match your current filter criteria.
+    </p>
+    <button *ngIf="allLoans.length > 0" class="btn-primary" (click)="resetFilters()">
+      Clear Filters
+    </button>
+  </div>
+
+  <!-- Loans Table -->
+  <div *ngIf="!loading && filteredLoans.length > 0" class="table-container">
+    <div class="table-header-info">
+      <div class="info-left">
+        <span class="record-count">{{ displayedRange }}</span>
+        <div class="page-size-selector">
+          <label>Show:</label>
+          <select [(ngModel)]="itemsPerPage" (change)="changePageSize(itemsPerPage)" class="page-size-select">
+            <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+          </select>
+        </div>
+      </div>
+      <div class="info-right">
+        <span class="total-count">Total: {{ filteredLoans.length }} loans</span>
+        <span class="page-info">Page {{ currentPage }} of {{ totalPages }}</span>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="loans-table">
+        <thead>
+          <tr>
+            <th (click)="sortBy('loanNumber')" class="sortable">
+              Loan Number <span class="sort-icon">{{ getSortIcon('loanNumber') }}</span>
+            </th>
+            <th (click)="sortBy('userId')" class="sortable">
+              User ID <span class="sort-icon">{{ getSortIcon('userId') }}</span>
+            </th>
+            <th (click)="sortBy('loanType')" class="sortable">
+              Loan Type <span class="sort-icon">{{ getSortIcon('loanType') }}</span>
+            </th>
+            <th (click)="sortBy('loanAmount')" class="sortable amount-col">
+              Amount <span class="sort-icon">{{ getSortIcon('loanAmount') }}</span>
+            </th>
+            <th (click)="sortBy('status')" class="sortable">
+              Status <span class="sort-icon">{{ getSortIcon('status') }}</span>
+            </th>
+            <th (click)="sortBy('interestRate')" class="sortable">
+              Interest <span class="sort-icon">{{ getSortIcon('interestRate') }}</span>
+            </th>
+            <th (click)="sortBy('tenureMonths')" class="sortable">
+              Tenure <span class="sort-icon">{{ getSortIcon('tenureMonths') }}</span>
+            </th>
+            <th (click)="sortBy('createdAt')" class="sortable">
+              Created Date <span class="sort-icon">{{ getSortIcon('createdAt') }}</span>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let loan of paginatedLoans" class="data-row">
+            <td class="loan-number">
+              <span class="loan-badge">{{ loan.loanNumber }}</span>
+            </td>
+            <td class="user-id">{{ loan.userId }}</td>
+            <td class="loan-type">
+              <span class="type-badge" [class]="'type-' + loan.loanType.toLowerCase()">
+                {{ loan.loanType }}
+              </span>
+            </td>
+            <td class="loan-amount">{{ formatAmount(loan.loanAmount) }}</td>
+            <td class="loan-status">
+              <span class="status-badge" [class]="getStatusBadgeClass(loan.status)">
+                {{ loan.status }}
+              </span>
+            </td>
+            <td class="interest-rate">{{ loan.interestRate || '-' }}%</td>
+            <td class="tenure">{{ loan.tenureMonths || '-' }} months</td>
+            <td class="applied-date">
+              {{ loan.createdAt | date:'MMM d, y' }}
+            </td>
+            <td class="actions">
+              <button class="btn-view" (click)="viewLoanDetails(loan)" title="View Details">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+              <button class="btn-delete" (click)="deleteLoan(loan)" title="Delete Loan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-section" *ngIf="totalPages > 1">
+      <div class="pagination-controls">
+        <button class="page-btn" (click)="changePage(1)" [disabled]="currentPage === 1">
+          First
+        </button>
+        <button class="page-btn" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+          Previous
+        </button>
+        
+        <div class="page-numbers">
+          <button
+            *ngFor="let page of [].constructor(totalPages); let i = index"
+            class="page-num"
+            [class.active]="currentPage === i + 1"
+            (click)="changePage(i + 1)">
+            {{ i + 1 }}
+          </button>
+        </div>
+        
+        <button class="page-btn" (click)="changePage(currentPage + 1)" [disabled]="currentPage === totalPages">
+          Next
+        </button>
+        <button class="page-btn" (click)="changePage(totalPages)" [disabled]="currentPage === totalPages">
+          Last
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loan Details Modal -->
+  <div class="modal" *ngIf="showDetailsModal" (click)="closeDetailsModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Loan Details</h2>
+        <button class="modal-close" (click)="closeDetailsModal()">×</button>
+      </div>
+      <div class="modal-body" *ngIf="selectedLoan">
+        <div class="details-grid">
+          <div class="detail-item">
+            <label>Loan Number:</label>
+            <span class="detail-value">{{ selectedLoan.loanNumber }}</span>
+          </div>
+          <div class="detail-item">
+            <label>User ID:</label>
+            <span class="detail-value">{{ selectedLoan.userId }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Account Number:</label>
+            <span class="detail-value">{{ selectedLoan.accountNumber || '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Loan Type:</label>
+            <span class="detail-value">{{ selectedLoan.loanType }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Loan Amount:</label>
+            <span class="detail-value">{{ formatAmount(selectedLoan.loanAmount) }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Status:</label>
+            <span class="status-badge" [class]="getStatusBadgeClass(selectedLoan.status)">
+              {{ selectedLoan.status }}
+            </span>
+          </div>
+          <div class="detail-item">
+            <label>Interest Rate:</label>
+            <span class="detail-value">{{ selectedLoan.interestRate || '-' }}%</span>
+          </div>
+          <div class="detail-item">
+            <label>Tenure:</label>
+            <span class="detail-value">{{ selectedLoan.tenureMonths || '-' }} months</span>
+          </div>
+          <div class="detail-item">
+            <label>EMI Amount:</label>
+            <span class="detail-value">{{ selectedLoan.emiAmount ? formatAmount(selectedLoan.emiAmount) : '-' }}</span>
+          </div>
+          <div class="detail-item">
+            <label>Created Date:</label>
+            <span class="detail-value">{{ selectedLoan.createdAt | date:'fullDate' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" (click)="closeDetailsModal()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

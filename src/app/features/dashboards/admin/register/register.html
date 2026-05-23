@@ -1,0 +1,245 @@
+<!-- admin-register.component.html -->
+<div class="admin-register-wrapper">
+  <!-- Animated Background Elements -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+  <div class="bg-grid"></div>
+
+  <div class="glass-card">
+    <!-- Header Section -->
+    <div class="header-section">
+      <div class="logo-wrapper">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L4 5V11C4 16.5 7.8 21.3 12 22C16.2 21.3 20 16.5 20 11V5L12 2Z" stroke="url(#gradLogo)" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M9 12L11 14L15 10" stroke="url(#gradLogo)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs>
+            <linearGradient id="gradLogo" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#5EE0FA"/>
+              <stop offset="100%" stop-color="#A855F7"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <h1>Admin Portal</h1>
+      <p>Create secure admin or manager accounts</p>
+    </div>
+
+    <!-- Success Alert -->
+    <div class="alert-success" *ngIf="customerId">
+      <div class="alert-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <div class="alert-content">
+        <span class="alert-title">Account Created Successfully</span>
+        <strong class="alert-id">ID: {{ customerId }}</strong>
+      </div>
+      <button class="alert-close" (click)="customerId = null">×</button>
+    </div>
+
+    <!-- Registration Form -->
+    <form (ngSubmit)="register()" class="registration-form">
+      <!-- Full Name -->
+      <div class="input-field">
+        <label>Full Name <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <input type="text" [(ngModel)]="fullName" name="fullName" placeholder="Enter full name" [class.error]="fullNameError">
+        </div>
+        <p class="error-message" *ngIf="fullNameError">{{ fullNameError }}</p>
+      </div>
+
+      <!-- Email -->
+      <div class="input-field">
+        <label>Email Address <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+          <input type="email" [(ngModel)]="email" name="email" placeholder="admin@company.com" [class.error]="emailError">
+        </div>
+        <p class="error-message" *ngIf="emailError">{{ emailError }}</p>
+      </div>
+
+      <!-- Password with Strength Meter -->
+      <div class="input-field">
+        <label>Password <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password" placeholder="Create secure password" (input)="checkStrength()" [class.error]="passwordError">
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="!showPassword">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="showPassword">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="password-strength" *ngIf="password">
+          <div class="strength-bar" [class]="strengthClass"></div>
+          <span class="strength-text">{{ strengthText }}</span>
+        </div>
+        <small class="password-hint">Must contain uppercase, lowercase, number & special character</small>
+        <p class="error-message" *ngIf="passwordError">{{ passwordError }}</p>
+      </div>
+
+      <!-- Role Selection -->
+      <div class="input-field">
+        <label>Role <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <select [(ngModel)]="role" name="role" [class.error]="roleError">
+            <option value="" disabled>Select Role</option>
+            <option value="ADMIN">ADMIN</option>
+            <option value="MANAGER">MANAGER</option>
+          </select>
+        </div>
+        <p class="error-message" *ngIf="roleError">{{ roleError }}</p>
+      </div>
+
+      <!-- Mobile Number -->
+      <div class="input-field">
+        <label>Mobile Number <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+              <line x1="12" y1="18" x2="12" y2="18"></line>
+            </svg>
+          </span>
+          <input type="tel" [(ngModel)]="mobileNumber" name="mobileNumber" placeholder="+1 234 567 8900" [class.error]="mobileError">
+        </div>
+        <p class="error-message" *ngIf="mobileError">{{ mobileError }}</p>
+      </div>
+
+      <!-- Address -->
+      <div class="input-field">
+        <label>Office Address <span class="required">*</span></label>
+        <div class="input-container textarea-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+          </span>
+          <textarea rows="2" [(ngModel)]="address" name="address" placeholder="Enter complete office address" [class.error]="addressError"></textarea>
+        </div>
+        <p class="error-message" *ngIf="addressError">{{ addressError }}</p>
+      </div>
+
+      <!-- Gender -->
+      <div class="input-field">
+        <label>Gender <span class="required">*</span></label>
+        <div class="gender-group">
+          <label class="gender-option" [class.active]="gender === 'Male'">
+            <input type="radio" name="gender" value="Male" [(ngModel)]="gender">
+            <span class="gender-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4h6v6M15 4L4 15"></path>
+                <circle cx="18" cy="18" r="3"></circle>
+              </svg>
+            </span>
+            <span>Male</span>
+          </label>
+          <label class="gender-option" [class.active]="gender === 'Female'">
+            <input type="radio" name="gender" value="Female" [(ngModel)]="gender">
+            <span class="gender-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 4h6v6M21 4L4 21"></path>
+                <circle cx="4" cy="19" r="3"></circle>
+              </svg>
+            </span>
+            <span>Female</span>
+          </label>
+        </div>
+        <p class="error-message" *ngIf="genderError">{{ genderError }}</p>
+      </div>
+
+      <!-- Date of Birth -->
+      <div class="input-field">
+        <label>Date of Birth <span class="required">*</span></label>
+        <div class="input-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </span>
+          <input type="date" [(ngModel)]="dateOfBirth" name="dateOfBirth" [class.error]="dobError">
+        </div>
+        <p class="error-message" *ngIf="dobError">{{ dobError }}</p>
+      </div>
+
+      <!-- About / Designation -->
+      <div class="input-field">
+        <label>Designation / About</label>
+        <div class="input-container textarea-container">
+          <span class="field-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 3h5v5M14 10l6-6M3 16l5-5M5 21h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2z"></path>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+          </span>
+          <textarea rows="2" [(ngModel)]="about" name="about" placeholder="e.g., Senior Administrator, Operations Manager"></textarea>
+        </div>
+      </div>
+
+      <!-- Profile Image Upload -->
+      <div class="input-field">
+        <label>Profile Image <span class="required">*</span></label>
+        <div class="upload-area" [class.error]="imageError" (click)="fileInput.click()">
+          <input hidden #fileInput type="file" accept="image/*" (change)="onFileSelect($event)">
+          <div class="upload-content">
+            <span class="upload-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+                <line x1="16" y1="21" x2="21" y2="21"></line>
+                <line x1="21" y1="16" x2="21" y2="21"></line>
+              </svg>
+            </span>
+            <span class="upload-text">{{ imageName || 'Click to upload profile image' }}</span>
+          </div>
+        </div>
+        <p class="error-message" *ngIf="imageError">{{ imageError }}</p>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit" class="submit-btn" [disabled]="loading">
+        <span *ngIf="!loading">Create Account</span>
+        <span *ngIf="loading" class="loader"></span>
+      </button>
+    </form>
+
+    <!-- Footer Info -->
+    <div class="footer-note">
+      <p>🔐 Only authorized administrators can create ADMIN or MANAGER accounts</p>
+    </div>
+  </div>
+</div>

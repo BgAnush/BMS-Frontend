@@ -1,0 +1,349 @@
+<!-- credit-card-dashboard.html -->
+<div class="cc-dashboard">
+  <!-- Toast Container -->
+  <div class="toast-container" [class.show]="toastMessage">
+    <div class="toast" [class.toast-success]="toastType === 'success'" [class.toast-error]="toastType === 'error'" [class.toast-info]="toastType === 'info'">
+      <div class="toast-icon">
+        <svg *ngIf="toastType === 'success'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <svg *ngIf="toastType === 'error'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+        <svg *ngIf="toastType === 'info'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+      </div>
+      <span class="toast-message">{{ toastMessage }}</span>
+      <button class="toast-close" (click)="closeToast()">×</button>
+    </div>
+  </div>
+
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="logo" (click)="toggleSidebar()">
+        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" stroke="url(#grad1)" stroke-width="3" stroke-dasharray="8 6"/>
+          <path d="M50 20 L50 80 M30 35 L70 35 M30 50 L70 50 M30 65 L70 65" stroke="url(#grad1)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="12" fill="url(#grad1)"/>
+          <defs>
+            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4facfe"/>
+              <stop offset="100%" stop-color="#00f2fe"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="logo-text" *ngIf="!sidebarCollapsed">BMS Bank</span>
+      </div>
+      <button class="sidebar-toggle" (click)="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline *ngIf="!sidebarCollapsed" points="15 18 9 12 15 6"/>
+          <polyline *ngIf="sidebarCollapsed" points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-item" [class.active]="activeSection === 'cards'" (click)="showSection('cards')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">My Cards</span>
+      </button>
+
+      <button class="nav-item" [class.active]="activeSection === 'bill'" (click)="showSection('bill')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
+          <polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">Bill Details</span>
+      </button>
+
+      <button class="nav-item" [class.active]="activeSection === 'set-pin'" (click)="showSection('set-pin')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">Set PIN</span>
+      </button>
+
+      <button class="nav-item" [class.active]="activeSection === 'request-card'" (click)="showSection('request-card')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">Request Card</span>
+      </button>
+
+      <!-- Transactions Button Added Here -->
+      <button class="nav-item" [class.active]="activeSection === 'transactions'" (click)="goToTransactions()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="12 2 12 7 9 7"/>
+          <polyline points="12 2 12 7 15 7"/>
+          <path d="M22 13.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/>
+          <polyline points="18 15 21 18 18 21"/>
+          <line x1="21" y1="18" x2="12" y2="18"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">Transactions</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <!-- Link to User Dashboard -->
+      <button class="nav-item" routerLink="/user-dashboard">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2h-5v-8H7v8H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span *ngIf="!sidebarCollapsed">Dashboard Home</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" [class.sidebar-collapsed]="sidebarCollapsed">
+    <!-- Header -->
+    <div class="top-bar">
+      <div class="welcome-section">
+        <h1>Credit Card Dashboard</h1>
+        <p>Manage your cards, bills and requests</p>
+      </div>
+      <div class="card-limit-indicator">
+        <span class="limit-text">Cards: {{ cardCount }} / {{ maxCards }}</span>
+        <div class="limit-bar">
+          <div class="limit-progress" [style.width]="(cardCount / maxCards) * 100 + '%'"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cards Section (Always Visible) -->
+    <div class="cards-section">
+      <div class="section-header">
+        <h2>Your Credit Cards</h2>
+        <span class="card-count">{{ cards.length }} Active Cards</span>
+      </div>
+
+      <div class="cards-grid" *ngIf="!loading && cards.length > 0">
+        <div *ngFor="let card of cards" class="card-box">
+          <div class="card-chip"></div>
+          <div class="card-number">
+            <span>{{ card.showNumber ? card.cardNumber : maskCardNumber(card.cardNumber) }}</span>
+            <button class="eye-toggle" (click)="toggleCardNumber(card)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ng-container *ngIf="!card.showNumber; else eyeOff">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </ng-container>
+                <ng-template #eyeOff>
+                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                  <path d="M6.61 6.61A13.52 13.52 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                  <line x1="2" y1="2" x2="22" y2="22"/>
+                </ng-template>
+              </svg>
+            </button>
+          </div>
+          <div class="card-details-row">
+            <div class="card-expiry">
+              <span>{{ formatExpiry(card.expiryDate) }}</span>
+            </div>
+            <div class="card-type">
+              <span>{{ card.type }}</span>
+            </div>
+          </div>
+          <div class="card-status" [class.status-active]="card.status === 'ACTIVE'" [class.status-inactive]="card.status !== 'ACTIVE'">
+            {{ card.status === 'ACTIVE' ? '✓ ACTIVE' : card.status }}
+          </div>
+          <div class="card-limit">
+            <span>Credit Limit</span>
+            <strong>₹{{ card.creditLimit | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="loading-state" *ngIf="loading">
+        <div class="spinner"></div>
+        <p>Loading your cards...</p>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && cards.length === 0">
+        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="5" width="20" height="14" rx="2"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <h3>No Credit Cards Found</h3>
+        <p>You don't have any active credit cards yet.</p>
+        <button class="btn-primary" (click)="showSection('request-card')">Request a Card</button>
+      </div>
+    </div>
+
+    <!-- Bill Details Section (Conditional) -->
+    <div class="content-section" *ngIf="activeSection === 'bill'">
+      <div class="section-card">
+        <div class="section-header">
+          <h2>Bill Details</h2>
+          <span class="due-badge" *ngIf="bill">
+            Due Date: {{ bill.dueDate | date:'mediumDate' }}
+          </span>
+        </div>
+
+        <div class="bill-card" *ngIf="bill">
+          <!-- BILL SUMMARY -->
+          <div class="bill-amounts">
+            <div class="bill-item">
+              <span class="bill-label">Total Due</span>
+              <strong class="bill-value total">₹{{ bill.totalDue | number:'1.2-2' }}</strong>
+            </div>
+            <div class="bill-item">
+              <span class="bill-label">Minimum Due</span>
+              <strong class="bill-value minimum">₹{{ bill.minimumDue | number:'1.2-2' }}</strong>
+            </div>
+            <div class="bill-item">
+              <span class="bill-label">Remaining Due</span>
+              <strong class="bill-value remaining">₹{{ bill.remainingDue | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <!-- PAYMENT OPTIONS -->
+          <div class="payment-options">
+            <button 
+              [class.active]="paymentType === 'TOTAL'"
+              (click)="selectPayment('TOTAL')">
+              Pay Total Due
+            </button>
+            <button 
+              [class.active]="paymentType === 'MINIMUM'"
+              (click)="selectPayment('MINIMUM')">
+              Pay Minimum Due
+            </button>
+            <button 
+              [class.active]="paymentType === 'CUSTOM'"
+              (click)="selectPayment('CUSTOM')">
+              Custom Amount
+            </button>
+          </div>
+
+          <!-- AMOUNT INPUT -->
+          <div class="payment-input" *ngIf="paymentType === 'CUSTOM'">
+            <label>Enter Amount</label>
+            <input 
+              type="number"
+              [(ngModel)]="payAmount"
+              placeholder="Enter amount"
+              min="1"
+              [max]="bill.remainingDue" />
+          </div>
+
+          <!-- PAY BUTTON -->
+          <button class="btn-pay-bill" (click)="payCreditCardBill()" [disabled]="loading || !payAmount || payAmount <= 0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v4M12 22v-4M4 12H2M6 12H4M20 12h-2M22 12h-2M19.07 4.93l-2.83 2.83M4.93 19.07l2.83-2.83M19.07 19.07l-2.83-2.83M4.93 4.93l2.83 2.83"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            Pay ₹{{ payAmount | number:'1.2-2' }}
+          </button>
+        </div>
+
+        <div class="empty-state-small" *ngIf="!bill">
+          <p>No bill details available</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Set PIN Section (Conditional) -->
+    <div class="content-section" *ngIf="activeSection === 'set-pin'">
+      <div class="section-card">
+        <div class="section-header">
+          <h2>🔐 Set Card PIN</h2>
+          <p>Secure your card with a 4-digit PIN</p>
+        </div>
+
+        <div class="pin-form">
+          <div class="form-group">
+            <label>Select Card Number</label>
+            <select [(ngModel)]="pinCardNumber" class="form-input">
+              <option value="" disabled>Select a card</option>
+              <option *ngFor="let card of cards" [value]="card.cardNumber">
+                {{ maskCardNumber(card.cardNumber) }}
+              </option>
+            </select>
+          </div>
+          <div class="form-row two-cols">
+            <div class="form-group">
+              <label>Set PIN</label>
+              <input [(ngModel)]="pin" type="password" placeholder="Enter 4-digit PIN" maxlength="4" class="form-input" />
+            </div>
+            <div class="form-group">
+              <label>Confirm PIN</label>
+              <input [(ngModel)]="confirmPin" type="password" placeholder="Confirm PIN" maxlength="4" class="form-input" />
+            </div>
+          </div>
+          <button class="btn-set-pin" (click)="setCardPin()" [disabled]="loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Set PIN
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Request Card Section (Conditional) -->
+    <div class="content-section" *ngIf="activeSection === 'request-card'">
+      <div class="section-card">
+        <div class="section-header">
+          <h2>🆕 Request New Card</h2>
+          <p>Choose from our premium card options</p>
+          <div class="limit-warning" *ngIf="isCardLimitReached">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            Maximum {{ maxCards }} cards allowed
+          </div>
+        </div>
+
+        <div class="request-form">
+          <div class="card-type-selector">
+            <label class="card-type-option" [class.selected]="cardType === 'CLASSIC'">
+              <input type="radio" [(ngModel)]="cardType" value="CLASSIC" hidden />
+              <span class="type-icon">💳</span>
+              <span class="type-name">CLASSIC</span>
+              <span class="type-limit">Up to ₹50,000</span>
+            </label>
+            <label class="card-type-option" [class.selected]="cardType === 'SILVER'">
+              <input type="radio" [(ngModel)]="cardType" value="SILVER" hidden />
+              <span class="type-icon">🥈</span>
+              <span class="type-name">SILVER</span>
+              <span class="type-limit">Up to ₹1,00,000</span>
+            </label>
+            <label class="card-type-option" [class.selected]="cardType === 'GOLD'">
+              <input type="radio" [(ngModel)]="cardType" value="GOLD" hidden />
+              <span class="type-icon">🥇</span>
+              <span class="type-name">GOLD</span>
+              <span class="type-limit">Up to ₹2,00,000</span>
+            </label>
+          </div>
+          <button class="btn-request-card" (click)="requestNewCard()" [disabled]="isCardLimitReached || loading">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Request Card
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
