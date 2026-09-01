@@ -1,36 +1,105 @@
 <div class="manager-container">
 
-  <h2>🧑‍💼 Manager Credit Card Panel</h2>
+  <h2> Manager Credit Card Panel</h2>
 
-  <!-- 🔍 ENTER CARD ID -->
+  <!-- ============================= -->
+  <!-- PENDING CREDIT CARDS -->
+  <!-- ============================= -->
+
   <div class="section">
 
-    <h3>Card Approval Actions</h3>
+    <h3> Pending Credit Card Requests</h3>
 
-    <input [(ngModel)]="cardId" placeholder="Enter Card ID" />
 
-    <button (click)="approve()">
-      ✅ Approve Card
-    </button>
+<div *ngIf="loading" class="loading-state">
+  <div class="spinner"></div>
+  <span>Loading pending cards...</span>
+</div>
+    <div
+      *ngIf="!loading && pendingCards.length === 0"
+      class="no-data"
+    >
+      No pending credit card requests.
+    </div>
 
-    <button (click)="reject()">
-      ❌ Reject Card
-    </button>
+
+    <table
+      *ngIf="!loading && pendingCards.length > 0"
+    >
+
+      <thead>
+
+        <tr>
+
+          <th>ID</th>
+
+          <th>Card Number</th>
+
+          <th>Type</th>
+
+          <th>Credit Limit</th>
+
+          <th>Status</th>
+
+          <th>Actions</th>
+
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <tr
+          *ngFor="let card of pendingCards"
+        >
+
+          <td>
+            {{ card.id }}
+          </td>
+
+          <td>
+            {{ card.cardNumber }}
+          </td>
+
+          <td>
+            {{ card.type }}
+          </td>
+
+          <td>
+            ₹{{ card.creditLimit }}
+          </td>
+
+          <td>
+            {{ card.status }}
+          </td>
+
+          <td>
+
+            <button
+              (click)="approve(card)"
+            >
+              Approve
+            </button>
+
+            <button
+              (click)="reject(card)"
+            >
+               Reject
+            </button>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
 
   </div>
+
 
   <hr />
 
-  <!-- 📊 RESULT -->
-  <div *ngIf="result">
-
-    <h3>Result</h3>
-
-    <p><b>Card No:</b> {{ result.cardNumber }}</p>
-    <p><b>Status:</b> {{ result.status }}</p>
-    <p><b>Type:</b> {{ result.type }}</p>
-    <p><b>Limit:</b> ₹{{ result.creditLimit }}</p>
-
-  </div>
 
 </div>

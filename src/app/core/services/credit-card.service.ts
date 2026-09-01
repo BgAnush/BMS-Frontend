@@ -69,6 +69,12 @@ unblockCard(id: number) {
     {}
   );
 }
+// 🧑‍💼 MANAGER - GET PENDING CREDIT CARDS
+getPendingCards() {
+  return this.http.get<any[]>(
+    `${this.baseUrl}/manager/pending`
+  );
+}
 approveCard(id: number) {
   return this.http.post<any>(
     `${this.baseUrl}/manager/approve/${id}`,
@@ -91,6 +97,7 @@ setPin(cardNumber: string, data: { pin: string; confirmPin: string }) {
     }
   );
 }
+
 
  // 🆕 REQUEST CREDIT CARD
 requestCard(type: string) {

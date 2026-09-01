@@ -66,7 +66,7 @@ export class BankOperationsComponent {
 
     this.transactionService.withdraw(amount).subscribe({
       next: () => {
-        this.toast.show('Withdraw Successful 💸', 'success');
+        this.toast.show('Withdraw Successful ', 'success');
         this.resetFields('withdraw');
       },
       error: () => {
@@ -96,7 +96,7 @@ export class BankOperationsComponent {
 
     this.transactionService.transfer(this.targetAccount, amount).subscribe({
       next: () => {
-        this.toast.show('Transfer Successful 🔁', 'success');
+        this.toast.show('Transfer Successful ', 'success');
         this.resetFields('transfer');
       },
       error: () => {

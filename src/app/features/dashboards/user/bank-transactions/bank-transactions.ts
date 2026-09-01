@@ -7,18 +7,29 @@ import { TransactionService } from '../../../../core/services/transaction.servic
 @Component({
   selector: 'app-bank-transactions',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterModule
+  ],
   templateUrl: './bank-transactions.html',
   styleUrls: ['./bank-transactions.css']
 })
 export class BankTransactions implements OnInit {
-  // Master list of transactions from API
+
+  // ============================================================
+  // DATA
+  // ============================================================
+
   transactions: any[] = [];
-  // The list actually bound to the HTML table
   filteredTransactions: any[] = [];
-  
+
   loading = false;
   errorMessage = '';
+
+  // ============================================================
+  // FILTERS
+  // ============================================================
 
   filters = {
     type: '',
@@ -28,93 +39,120 @@ export class BankTransactions implements OnInit {
 
   constructor(
     private transactionService: TransactionService,
-    private cdr: ChangeDetectorRef // Injected to fix the visibility issue
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
     this.loadTransactions();
   }
 
-  /**
-   * Fetches transactions and prepares them for the view
-   */
+  // ============================================================
+  // LOAD TRANSACTIONS
+  // ============================================================
+
   loadTransactions(): void {
     this.loading = true;
     this.errorMessage = '';
 
     this.transactionService.getMyTransactions().subscribe({
-      next: (data) => {
+      next: (data: any[]) => {
         try {
           const rawData = data || [];
 
-          // Map and Format the data
-          this.transactions = rawData.map((t: any) => {
-            const parsed = this.parseTransactionType(t?.type);
-            return {
-              ...t,
-              direction: parsed.direction,
-              baseType: parsed.baseType,
-              // Fallback for sorting if date is missing
-              timeValue: t?.transactionDate ? new Date(t.transactionDate).getTime() : 0
-            };
-          }).sort((a: any, b: any) => b.timeValue - a.timeValue);
+          this.transactions = rawData
+            .map((t: any) => {
+              const rawType = String(t?.type || '').trim().toUpperCase();
 
-          // Initial population of the filtered list
+              // Determine Flow Direction (CREDIT / DEBIT) directly from DB SQL string
+              let direction = 'DEBIT';
+
+              if (
+                rawType.includes('CREDIT') ||
+                rawType === 'DEPOSIT' ||
+                rawType === 'LOAN_CREDIT'
+              ) {
+                direction = 'CREDIT';
+              } else if (
+                rawType.includes('DEBIT') ||
+                rawType === 'WITHDRAW' ||
+                rawType === 'WITHDRAWAL' ||
+                rawType === 'CARD_PAYMENT' ||
+                rawType === 'LOAN_CLOSED' ||
+                rawType === 'LOAN_CLOSURE'
+              ) {
+                direction = 'DEBIT';
+              } else if (rawType === 'TRANSFER') {
+                direction = (t.targetAccountNumber && t.targetAccountNumber !== t.accountNumber) 
+                  ? 'DEBIT' 
+                  : 'CREDIT';
+              }
+
+              return {
+                ...t,
+                type: rawType, // Keeps exact SQL string (LOAN_CREDIT, DEPOSIT, etc.)
+                direction: direction,
+                timeValue: t?.transactionDate ? new Date(t.transactionDate).getTime() : 0
+              };
+            })
+            .sort((a: any, b: any) => b.timeValue - a.timeValue);
+
           this.applyFilters();
-          
-        } catch (err) {
-          console.error('Data Processing Error:', err);
+        } catch (error) {
+          console.error('Transaction processing error:', error);
           this.errorMessage = 'There was an error processing your transaction records.';
+          this.transactions = [];
+          this.filteredTransactions = [];
         } finally {
           this.loading = false;
-          // Trigger change detection to ensure the UI paints the data immediately
           this.cdr.detectChanges();
         }
       },
-      error: (err) => {
-        console.error('API Connection Error:', err);
-        this.errorMessage = 'No Transactions made';
+      error: (error) => {
+        console.error('Transaction API error:', error);
+        this.errorMessage = 'Unable to load transactions. Please try again later.';
+        this.transactions = [];
+        this.filteredTransactions = [];
         this.loading = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  /**
-   * Resets all filters back to default and refreshes the table
-   */
-  clearFilters(): void {
-    this.filters = { type: '', direction: '', searchTerm: '' };
-    this.applyFilters();
-  }
+  // ============================================================
+  // APPLY FILTERS
+  // ============================================================
 
-  /**
-   * Logic to filter the master list based on user input
-   */
   applyFilters(): void {
-    if (!this.transactions || this.transactions.length === 0) {
+    if (!this.transactions?.length) {
       this.filteredTransactions = [];
       return;
     }
 
-    const search = this.filters.searchTerm?.toLowerCase().trim();
+    const search = this.filters.searchTerm?.toLowerCase().trim() || '';
 
-    this.filteredTransactions = this.transactions.filter(t => {
-      // 1. Transaction Type Filter (DEPOSIT, WITHDRAW, TRANSFER)
-      if (this.filters.type && t.baseType !== this.filters.type.toUpperCase()) {
+    this.filteredTransactions = this.transactions.filter((t: any) => {
+      // Filter by Exact Type
+      if (
+        this.filters.type &&
+        t.type !== this.filters.type.toUpperCase()
+      ) {
         return false;
       }
 
-      // 2. Flow Filter (CREDIT, DEBIT)
-      if (this.filters.direction && t.direction !== this.filters.direction.toUpperCase()) {
+      // Filter by Direction (CREDIT / DEBIT)
+      if (
+        this.filters.direction &&
+        t.direction !== this.filters.direction.toUpperCase()
+      ) {
         return false;
       }
 
-      // 3. Search Filter (Matches against From or To account numbers)
+      // Filter by Account Search
       if (search) {
-        const accFrom = String(t.accountNumber || '').toLowerCase();
-        const accTo = String(t.targetAccountNumber || '').toLowerCase();
-        if (!accFrom.includes(search) && !accTo.includes(search)) {
+        const fromAccount = String(t.accountNumber || '').toLowerCase();
+        const toAccount = String(t.targetAccountNumber || '').toLowerCase();
+
+        if (!fromAccount.includes(search) && !toAccount.includes(search)) {
           return false;
         }
       }
@@ -122,52 +160,48 @@ export class BankTransactions implements OnInit {
       return true;
     });
 
-    // Ensure the UI recognizes the new filtered array
     this.cdr.detectChanges();
   }
 
-  /**
-   * Splits strings like "CREDIT - TRANSFER" into usable properties
-   */
-  private parseTransactionType(typeStr: string) {
-    if (!typeStr) {
-      return { direction: 'UNKNOWN', baseType: 'UNKNOWN' };
-    }
-
-    if (typeStr.includes(' - ')) {
-      const parts = typeStr.split(' - ');
-      return {
-        direction: parts[0]?.trim().toUpperCase() || 'UNKNOWN',
-        baseType: parts[1]?.trim().toUpperCase() || 'UNKNOWN'
-      };
-    }
-
-    // Handle cases where the string is just "DEPOSIT" without a prefix
-    return { 
-      direction: 'UNKNOWN', 
-      baseType: typeStr.trim().toUpperCase() 
-    };
+  clearFilters(): void {
+    this.filters = { type: '', direction: '', searchTerm: '' };
+    this.applyFilters();
   }
 
-  /**
-   * Returns the CSS class for the status badges
-   */
+  // ============================================================
+  // HELPERS
+  // ============================================================
+
   getBadgeClass(type: string): string {
-    if (!type) return 'badge-default';
-    
-    const typeKey = type.toUpperCase();
-    const map: Record<string, string> = {
-      'DEPOSIT': 'badge-deposit',
-      'WITHDRAW': 'badge-withdraw',
-      'TRANSFER': 'badge-transfer'
-    };
-    
-    return map[typeKey] || 'badge-default';
+    switch (type?.toUpperCase()) {
+      case 'DEPOSIT': return 'badge-deposit';
+      case 'WITHDRAW':
+      case 'WITHDRAWAL': return 'badge-withdraw';
+      case 'TRANSFER': return 'badge-transfer';
+      case 'LOAN_CREDIT':
+      case 'LOAN_CLOSED':
+      case 'LOAN_CLOSURE': return 'badge-loan';
+      case 'CARD_PAYMENT': return 'badge-card';
+      default: return 'badge-default';
+    }
   }
 
-  /**
-   * Optimization for Angular's DOM rendering
-   */
+  getDirectionLabel(direction: string): string {
+    switch (direction) {
+      case 'CREDIT': return 'Received';
+      case 'DEBIT': return 'Sent';
+      default: return 'Unknown';
+    }
+  }
+
+  getDirectionIcon(direction: string): string {
+    switch (direction) {
+      case 'CREDIT': return '↑';
+      case 'DEBIT': return '↓';
+      default: return '•';
+    }
+  }
+
   trackByTransactionId(index: number, item: any): number {
     return item.id;
   }

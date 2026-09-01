@@ -23,7 +23,7 @@ export class AdminRegister {
   address = '';
   about = '';
   dateOfBirth = '';
-  role: 'ADMIN' | 'MANAGER' = 'ADMIN';
+  role: 'ADMIN' | 'MANAGER' |'USER'= 'USER';
 
   // FILE
   selectedFile: File | null = null;
@@ -178,7 +178,7 @@ export class AdminRegister {
     this.loading = false;
 
     const text = typeof res === 'string' ? res : JSON.stringify(res);
-    const match = text.match(/(ADM|MNG)[A-Z0-9]+/);
+    const match = text.match(/(ADM|MNG|CUS)[A-Z0-9]+/);
 
     if (match) {
       this.customerId = match[0];

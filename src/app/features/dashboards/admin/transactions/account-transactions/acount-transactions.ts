@@ -11,7 +11,7 @@ export interface Transaction {
   accountNumber: string;
   targetAccountNumber?: string;
   amount: number;
-  type: 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER' | 'PAYMENT' | 'WITHDRAW';
+  type: string;
   transactionDate: string;
   description?: string;
 }
@@ -44,7 +44,7 @@ export class AccountTransactionsComponent implements OnDestroy {
   filterType: string = 'ALL';
   dateRange = { start: null as string | null, end: null as string | null };
 
-  transactionTypes = ['ALL', 'DEPOSIT', 'WITHDRAWAL', 'WITHDRAW', 'TRANSFER', 'PAYMENT'];
+  transactionTypes = ['ALL', 'DEPOSIT', 'WITHDRAW', 'TRANSFER', 'LOAN_CREDIT', 'LOAN_CLOSED', 'CARD_PAYMENT'];
 
   constructor(
     private transactionService: TransactionService,
@@ -65,10 +65,10 @@ export class AccountTransactionsComponent implements OnDestroy {
       return;
     }
 
-    // Validate account number format (alphanumeric, 8-20 chars)
-    const accountRegex = /^[A-Za-z0-9]{8,20}$/;
+    // Validate account number format (Numeric, exactly 6 digits)
+    const accountRegex = /^\d{6}$/;
     if (!accountRegex.test(val)) {
-      this.toast.show('Invalid account number format. Must be 8-20 alphanumeric characters.', 'error');
+      this.toast.show('Invalid account number. Must be exactly 6 digits.', 'error');
       return;
     }
 
@@ -174,16 +174,22 @@ export class AccountTransactionsComponent implements OnDestroy {
     return `${start}-${end} of ${total}`;
   }
 
+  // Flow Checks
+  private isCreditType(type: string): boolean {
+    const t = String(type || '').toUpperCase();
+    return t.includes('CREDIT') || t === 'DEPOSIT' || t === 'LOAN_CREDIT';
+  }
+
   // Summary Statistics
   get totalDebit(): number {
     return this.filteredTransactions
-      .filter(tx => ['WITHDRAWAL', 'WITHDRAW', 'PAYMENT', 'TRANSFER'].includes(tx.type.toUpperCase()))
+      .filter(tx => !this.isCreditType(tx.type))
       .reduce((sum, tx) => sum + tx.amount, 0);
   }
 
   get totalCredit(): number {
     return this.filteredTransactions
-      .filter(tx => ['DEPOSIT'].includes(tx.type.toUpperCase()))
+      .filter(tx => this.isCreditType(tx.type))
       .reduce((sum, tx) => sum + tx.amount, 0);
   }
 
@@ -225,13 +231,12 @@ export class AccountTransactionsComponent implements OnDestroy {
       maximumFractionDigits: 2
     }).format(Math.abs(amount));
     
-    const isCredit = ['DEPOSIT'].includes(type.toUpperCase());
-    return isCredit ? `+ ${formatted}` : `- ${formatted}`;
+    return this.isCreditType(type) ? `+ ${formatted}` : `- ${formatted}`;
   }
 
   // Get Amount Class
   getAmountClass(type: string): string {
-    return ['DEPOSIT'].includes(type.toUpperCase()) ? 'amount-positive' : 'amount-negative';
+    return this.isCreditType(type) ? 'amount-positive' : 'amount-negative';
   }
 
   // Clear Search

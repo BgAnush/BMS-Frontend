@@ -11,7 +11,7 @@ export interface Transaction {
   accountNumber: string;
   targetAccountNumber?: string;
   amount: number;
-  type: 'DEPOSIT' | 'WITHDRAWAL' | 'TRANSFER' | 'PAYMENT' | 'WITHDRAW';
+  type: string;
   transactionDate: string;
   description?: string;
   status?: 'PENDING' | 'COMPLETED' | 'FAILED';
@@ -46,7 +46,7 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
   sortDirection: 'asc' | 'desc' = 'desc';
   
   // Filter Options
-  transactionTypes = ['ALL', 'DEPOSIT', 'WITHDRAWAL', 'WITHDRAW', 'TRANSFER', 'PAYMENT'];
+  transactionTypes = ['ALL', 'DEPOSIT', 'WITHDRAW', 'TRANSFER', 'LOAN_CREDIT', 'LOAN_CLOSED', 'CARD_PAYMENT'];
   statusOptions = ['ALL', 'COMPLETED', 'PENDING', 'FAILED'];
   
   // Statistics
@@ -97,7 +97,6 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
         next: (res: Transaction[]) => {
           this.transactions = res || [];
           this.applyFilters();
-          this.updateStatistics();
           this.toast.show(`Loaded ${this.transactions.length} transactions successfully`, 'success', 3000);
         },
         error: (error) => {
@@ -179,14 +178,19 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  private isCreditType(type: string): boolean {
+    const t = String(type || '').toUpperCase();
+    return t.includes('CREDIT') || t === 'DEPOSIT' || t === 'LOAN_CREDIT';
+  }
+
   updateStatistics(): void {
     this.totalTransactions = this.filteredTransactions.length;
     this.totalAmount = this.filteredTransactions.reduce((sum, tx) => sum + tx.amount, 0);
     this.totalCredit = this.filteredTransactions
-      .filter(tx => ['DEPOSIT'].includes(tx.type.toUpperCase()))
+      .filter(tx => this.isCreditType(tx.type))
       .reduce((sum, tx) => sum + tx.amount, 0);
     this.totalDebit = this.filteredTransactions
-      .filter(tx => ['WITHDRAWAL', 'WITHDRAW', 'PAYMENT', 'TRANSFER'].includes(tx.type.toUpperCase()))
+      .filter(tx => !this.isCreditType(tx.type))
       .reduce((sum, tx) => sum + tx.amount, 0);
     this.averageTransaction = this.totalTransactions > 0 ? this.totalAmount / this.totalTransactions : 0;
   }
@@ -238,35 +242,40 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
         this.dateRange.start = this.formatDate(today);
         this.dateRange.end = this.formatDate(today);
         break;
-      case 'yesterday':
+      case 'yesterday': {
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);
         this.dateRange.start = this.formatDate(yesterday);
         this.dateRange.end = this.formatDate(yesterday);
         break;
-      case 'last7':
+      }
+      case 'last7': {
         const last7 = new Date(today);
         last7.setDate(last7.getDate() - 7);
         this.dateRange.start = this.formatDate(last7);
         this.dateRange.end = this.formatDate(today);
         break;
-      case 'last30':
+      }
+      case 'last30': {
         const last30 = new Date(today);
         last30.setDate(last30.getDate() - 30);
         this.dateRange.start = this.formatDate(last30);
         this.dateRange.end = this.formatDate(today);
         break;
-      case 'thisMonth':
+      }
+      case 'thisMonth': {
         const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
         this.dateRange.start = this.formatDate(firstDay);
         this.dateRange.end = this.formatDate(today);
         break;
-      case 'lastMonth':
+      }
+      case 'lastMonth': {
         const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
         this.dateRange.start = this.formatDate(lastMonth);
         this.dateRange.end = this.formatDate(lastMonthEnd);
         break;
+      }
       default:
         return;
     }
@@ -299,12 +308,11 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
       maximumFractionDigits: 2
     }).format(Math.abs(amount));
     
-    const isCredit = ['DEPOSIT'].includes(type.toUpperCase());
-    return isCredit ? `+ ${formatted}` : `- ${formatted}`;
+    return this.isCreditType(type) ? `+ ${formatted}` : `- ${formatted}`;
   }
 
   getAmountClass(type: string): string {
-    return ['DEPOSIT'].includes(type.toUpperCase()) ? 'amount-positive' : 'amount-negative';
+    return this.isCreditType(type) ? 'amount-positive' : 'amount-negative';
   }
 
   // Export to CSV
@@ -360,7 +368,6 @@ export class AllTransactionsComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Helper method to safely get sort icon as HTML
   getSortIconHTML(column: keyof Transaction): string {
     const iconClass = this.getSortIconClass(column);
     if (iconClass === 'sort-unsorted') {

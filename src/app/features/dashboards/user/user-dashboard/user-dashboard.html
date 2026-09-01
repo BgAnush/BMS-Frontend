@@ -100,14 +100,12 @@
     <!-- Stats Cards (Credit Limit Removed) -->
     <div class="stats-grid">
       <div class="stat-card">
-        <div class="stat-icon">💰</div>
         <div class="stat-info">
           <h3>Total Balance</h3>
           <p class="stat-value">₹{{ accountBalance | number:'1.2-2' }}</p>
         </div>
       </div>
       <div class="stat-card">
-        <div class="stat-icon">📊</div>
         <div class="stat-info">
           <h3>Active Loans</h3>
           <p class="stat-value">{{ activeLoansCount }}</p>
@@ -127,16 +125,15 @@
         <label class="selector-label">Choose Operation</label>
         <select class="operation-dropdown" [(ngModel)]="selectedOperation" (change)="onOperationChange()">
           <option value="" disabled selected>-- Select Operation --</option>
-          <option value="deposit">💰 Deposit Money</option>
-          <option value="withdraw">💸 Withdraw Money</option>
-          <option value="transfer">🔄 Transfer Money</option>
+          <option value="deposit"> Deposit Money</option>
+          <option value="withdraw"> Withdraw Money</option>
+          <option value="transfer"> Transfer Money</option>
         </select>
       </div>
 
       <!-- Deposit Form (Conditional) -->
       <div class="operation-form" *ngIf="selectedOperation === 'deposit'">
         <div class="operation-card deposit-card">
-          <div class="operation-icon deposit-icon">💰</div>
           <h3>Deposit Money</h3>
           <p class="operation-desc">Add funds to your account securely</p>
           <div class="input-group">
@@ -155,7 +152,6 @@
       <!-- Withdraw Form (Conditional) -->
       <div class="operation-form" *ngIf="selectedOperation === 'withdraw'">
         <div class="operation-card withdraw-card">
-          <div class="operation-icon withdraw-icon">💸</div>
           <h3>Withdraw Money</h3>
           <p class="operation-desc">Withdraw funds from your account</p>
           <div class="input-group">
@@ -174,7 +170,6 @@
       <!-- Transfer Form (Conditional) -->
       <div class="operation-form" *ngIf="selectedOperation === 'transfer'">
         <div class="operation-card transfer-card">
-          <div class="operation-icon transfer-icon">🔄</div>
           <h3>Transfer Money</h3>
           <p class="operation-desc">Send money to other accounts</p>
           <div class="input-group">
@@ -221,19 +216,15 @@
         </div>
         <div class="actions-grid">
           <button routerLink="/user/my-loans" class="action-btn">
-            <span class="action-icon">📄</span>
             <span>My Loans</span>
           </button>
           <button routerLink="/user/loan/apply" class="action-btn">
-            <span class="action-icon">➕</span>
             <span>Apply Loan</span>
           </button>
           <button routerLink="/user/credit-card" class="action-btn">
-            <span class="action-icon">💳</span>
             <span>Credit Card</span>
           </button>
           <button routerLink="/user/transactions" class="action-btn">
-            <span class="action-icon">📊</span>
             <span>Transactions</span>
           </button>
         </div>

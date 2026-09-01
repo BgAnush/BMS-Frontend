@@ -1,8 +1,19 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy
+} from '@angular/core';
+
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+
 import { Subject } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
+
+import { LoanService } from '../../../../../core/services/loan.service';
+
 
 export interface Loan {
   loanId: number;
@@ -18,343 +29,1045 @@ export interface Loan {
   createdAt: string;
 }
 
+
 @Component({
   selector: 'app-all-loans',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule
+  ],
   templateUrl: './all-loans.html',
   styleUrls: ['./all-loans.css'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AllLoansComponent implements OnInit, OnDestroy {
-  // Data
+
+  // ============================================================
+  // DATA
+  // ============================================================
+
   allLoans: Loan[] = [];
   filteredLoans: Loan[] = [];
-  
-  // UI State
+
+  // ============================================================
+  // UI STATE
+  // ============================================================
+
   loading: boolean = false;
+  errorMessage: string = '';
+
   private destroy$ = new Subject<void>();
-  
-  // Search and Filters
+
+  // ============================================================
+  // SEARCH & FILTERS
+  // ============================================================
+
   searchTerm: string = '';
+
   filterType: string = 'ALL';
+
   filterStatus: string = 'ALL';
-  filterAmountRange = { min: null as number | null, max: null as number | null };
-  dateRange = { start: null as string | null, end: null as string | null };
-  
-  // Pagination
+
+  filterAmountRange = {
+    min: null as number | null,
+    max: null as number | null
+  };
+
+  dateRange = {
+    start: null as string | null,
+    end: null as string | null
+  };
+
+  // ============================================================
+  // PAGINATION
+  // ============================================================
+
   currentPage: number = 1;
+
   itemsPerPage: number = 10;
+
   pageSizeOptions = [5, 10, 25, 50, 100];
-  
-  // Sorting
+
+  // ============================================================
+  // SORTING
+  // ============================================================
+
   sortColumn: keyof Loan = 'createdAt';
+
   sortDirection: 'asc' | 'desc' = 'desc';
-  
-  // Filter Options
-  loanTypes = ['ALL', 'PERSONAL', 'HOME', 'CAR', 'EDUCATION', 'BUSINESS', 'GOLD'];
-  loanStatuses = ['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'ACTIVE', 'CLOSED', 'DEFAULTED'];
-  
-  // Selected loan for details
+
+  // ============================================================
+  // FILTER OPTIONS
+  // ============================================================
+
+  loanTypes = [
+    'ALL',
+    'PERSONAL',
+    'HOME',
+    'GOLD'
+  ];
+
+  loanStatuses = [
+    'ALL',
+    'PENDING',
+    'REJECTED',
+    'ACTIVE',
+    'CLOSED'
+  ];
+
+  // ============================================================
+  // SELECTED LOAN
+  // ============================================================
+
   selectedLoan: Loan | null = null;
+
   showDetailsModal: boolean = false;
 
+
+  // ============================================================
+  // CONSTRUCTOR
+  // ============================================================
+
   constructor(
+    private loanService: LoanService,
     private cdr: ChangeDetectorRef
   ) {}
 
+
+  // ============================================================
+  // INIT
+  // ============================================================
+
   ngOnInit(): void {
-    this.loadMockData();
+    this.loadLoans();
   }
 
+
+  // ============================================================
+  // DESTROY
+  // ============================================================
+
   ngOnDestroy(): void {
+
     this.destroy$.next();
+
     this.destroy$.complete();
   }
 
-  loadMockData(): void {
+
+  // ============================================================
+  // LOAD ALL LOANS FROM BACKEND
+  // ============================================================
+
+  loadLoans(): void {
+
     this.loading = true;
+
+    this.errorMessage = '';
+
     this.cdr.markForCheck();
 
-    // Simulate API call with the provided data
-    setTimeout(() => {
-      const mockData: Loan[] = [
-        {
-          loanId: 1,
-          loanNumber: "GL-27243672",
-          userId: 2,
-          accountNumber: "403503",
-          loanAmount: 50000,
-          interestRate: 7.5,
-          tenureMonths: 12,
-          emiAmount: 4337.8708442703055,
-          loanType: "GOLD",
-          status: "ACTIVE",
-          createdAt: "2026-04-26T20:25:53.40452"
+    this.loanService
+      .getAllLoans()
+      .pipe(
+        takeUntil(this.destroy$),
+
+        finalize(() => {
+
+          this.loading = false;
+
+          this.cdr.markForCheck();
+
+        })
+      )
+      .subscribe({
+
+        next: (response: any) => {
+
+          console.log('All Loans API Response:', response);
+
+          /*
+           * Depending on your Spring Boot response,
+           * the actual loan array may be:
+           *
+           * response
+           * response.data
+           * response.content
+           *
+           * We handle the common cases below.
+           */
+
+          if (Array.isArray(response)) {
+
+            this.allLoans = response;
+
+          } else if (Array.isArray(response?.data)) {
+
+            this.allLoans = response.data;
+
+          } else if (Array.isArray(response?.content)) {
+
+            this.allLoans = response.content;
+
+          } else {
+
+            this.allLoans = [];
+
+            console.warn(
+              'Unexpected getAllLoans response format:',
+              response
+            );
+          }
+
+
+          // Apply filters and sorting
+
+          this.applyFilters();
+
+          this.cdr.markForCheck();
+        },
+
+
+        error: (error) => {
+
+          console.error(
+            'Error while fetching all loans:',
+            error
+          );
+
+          this.allLoans = [];
+
+          this.filteredLoans = [];
+
+          this.errorMessage =
+            'Unable to load loans. Please try again.';
+
+          this.cdr.markForCheck();
         }
-      ];
-      
-      this.allLoans = mockData;
-      this.applyFilters();
-      this.loading = false;
-      this.cdr.markForCheck();
-    }, 500);
+
+      });
   }
+
+
+  // ============================================================
+  // APPLY FILTERS
+  // ============================================================
 
   applyFilters(): void {
+
     let filtered = [...this.allLoans];
-    
-    // Search filter
+
+
+    // ----------------------------------------------------------
+    // SEARCH
+    // ----------------------------------------------------------
+
     if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase().trim();
-      filtered = filtered.filter(loan => 
-        loan.loanNumber.toLowerCase().includes(term) ||
-        loan.userId.toString().includes(term) ||
-        loan.loanType.toLowerCase().includes(term) ||
-        loan.accountNumber.includes(term)
+
+      const term = this.searchTerm
+        .toLowerCase()
+        .trim();
+
+      filtered = filtered.filter(loan =>
+
+        String(loan.loanNumber ?? '')
+          .toLowerCase()
+          .includes(term)
+
+        ||
+
+        String(loan.userId ?? '')
+          .includes(term)
+
+        ||
+
+        String(loan.loanType ?? '')
+          .toLowerCase()
+          .includes(term)
+
+        ||
+
+        String(loan.accountNumber ?? '')
+          .toLowerCase()
+          .includes(term)
+
       );
     }
-    
-    // Loan type filter
+
+
+    // ----------------------------------------------------------
+    // LOAN TYPE
+    // ----------------------------------------------------------
+
     if (this.filterType !== 'ALL') {
-      filtered = filtered.filter(loan => loan.loanType === this.filterType);
+
+      filtered = filtered.filter(
+        loan => loan.loanType === this.filterType
+      );
+
     }
-    
-    // Status filter
+
+
+    // ----------------------------------------------------------
+    // STATUS
+    // ----------------------------------------------------------
+
     if (this.filterStatus !== 'ALL') {
-      filtered = filtered.filter(loan => loan.status === this.filterStatus);
+
+      filtered = filtered.filter(
+        loan => loan.status === this.filterStatus
+      );
+
     }
-    
-    // Amount range filter
+
+
+    // ----------------------------------------------------------
+    // MIN AMOUNT
+    // ----------------------------------------------------------
+
     if (this.filterAmountRange.min !== null) {
-      filtered = filtered.filter(loan => loan.loanAmount >= this.filterAmountRange.min!);
+
+      filtered = filtered.filter(
+        loan =>
+          Number(loan.loanAmount) >=
+          Number(this.filterAmountRange.min)
+      );
+
     }
+
+
+    // ----------------------------------------------------------
+    // MAX AMOUNT
+    // ----------------------------------------------------------
+
     if (this.filterAmountRange.max !== null) {
-      filtered = filtered.filter(loan => loan.loanAmount <= this.filterAmountRange.max!);
+
+      filtered = filtered.filter(
+        loan =>
+          Number(loan.loanAmount) <=
+          Number(this.filterAmountRange.max)
+      );
+
     }
-    
-    // Date range filter
+
+
+    // ----------------------------------------------------------
+    // START DATE
+    // ----------------------------------------------------------
+
     if (this.dateRange.start) {
-      const startDate = new Date(this.dateRange.start);
-      startDate.setHours(0, 0, 0, 0);
-      filtered = filtered.filter(loan => new Date(loan.createdAt) >= startDate);
+
+      const startDate =
+        new Date(this.dateRange.start);
+
+      startDate.setHours(
+        0,
+        0,
+        0,
+        0
+      );
+
+      filtered = filtered.filter(loan => {
+
+        const loanDate =
+          new Date(loan.createdAt);
+
+        return loanDate >= startDate;
+
+      });
+
     }
+
+
+    // ----------------------------------------------------------
+    // END DATE
+    // ----------------------------------------------------------
+
     if (this.dateRange.end) {
-      const endDate = new Date(this.dateRange.end);
-      endDate.setHours(23, 59, 59, 999);
-      filtered = filtered.filter(loan => new Date(loan.createdAt) <= endDate);
+
+      const endDate =
+        new Date(this.dateRange.end);
+
+      endDate.setHours(
+        23,
+        59,
+        59,
+        999
+      );
+
+      filtered = filtered.filter(loan => {
+
+        const loanDate =
+          new Date(loan.createdAt);
+
+        return loanDate <= endDate;
+
+      });
+
     }
-    
-    // Sorting
-    filtered.sort((a: any, b: any) => {
-      let aVal = a[this.sortColumn];
-      let bVal = b[this.sortColumn];
-      
+
+
+    // ==========================================================
+    // SORTING
+    // ==========================================================
+
+    filtered.sort((a: Loan, b: Loan) => {
+
+      let aValue: any =
+        a[this.sortColumn];
+
+      let bValue: any =
+        b[this.sortColumn];
+
+
+      // Date sorting
+
       if (this.sortColumn === 'createdAt') {
-        aVal = new Date(aVal).getTime();
-        bVal = new Date(bVal).getTime();
-      } else if (typeof aVal === 'string') {
-        aVal = aVal.toLowerCase();
-        bVal = bVal.toLowerCase();
-      } else if (typeof aVal === 'number') {
-        aVal = Number(aVal);
-        bVal = Number(bVal);
+
+        aValue =
+          new Date(aValue).getTime();
+
+        bValue =
+          new Date(bValue).getTime();
+
       }
-      
-      if (aVal === bVal) return 0;
-      const result = aVal > bVal ? 1 : -1;
-      return this.sortDirection === 'asc' ? result : -result;
+
+
+      // String sorting
+
+      else if (
+        typeof aValue === 'string' ||
+        typeof bValue === 'string'
+      ) {
+
+        aValue =
+          String(aValue ?? '').toLowerCase();
+
+        bValue =
+          String(bValue ?? '').toLowerCase();
+
+      }
+
+
+      // Number sorting
+
+      else {
+
+        aValue =
+          Number(aValue ?? 0);
+
+        bValue =
+          Number(bValue ?? 0);
+
+      }
+
+
+      if (aValue === bValue) {
+
+        return 0;
+
+      }
+
+
+      const result =
+        aValue > bValue
+          ? 1
+          : -1;
+
+
+      return this.sortDirection === 'asc'
+        ? result
+        : -result;
+
     });
-    
+
+
+    // ==========================================================
+    // UPDATE RESULT
+    // ==========================================================
+
     this.filteredLoans = filtered;
+
     this.currentPage = 1;
+
     this.cdr.markForCheck();
+
   }
+
+
+  // ============================================================
+  // RESET FILTERS
+  // ============================================================
 
   resetFilters(): void {
+
     this.searchTerm = '';
+
     this.filterType = 'ALL';
+
     this.filterStatus = 'ALL';
-    this.filterAmountRange = { min: null, max: null };
-    this.dateRange = { start: null, end: null };
+
+    this.filterAmountRange = {
+      min: null,
+      max: null
+    };
+
+    this.dateRange = {
+      start: null,
+      end: null
+    };
+
     this.sortColumn = 'createdAt';
+
     this.sortDirection = 'desc';
+
     this.applyFilters();
+
   }
+
+
+  // ============================================================
+  // CHECK ACTIVE FILTERS
+  // ============================================================
 
   get hasActiveFilters(): boolean {
-    return !!(this.searchTerm || 
-      this.filterType !== 'ALL' || 
-      this.filterStatus !== 'ALL' || 
-      this.filterAmountRange.min || 
-      this.filterAmountRange.max || 
-      this.dateRange.start || 
-      this.dateRange.end);
+
+    return !!(
+      this.searchTerm ||
+
+      this.filterType !== 'ALL' ||
+
+      this.filterStatus !== 'ALL' ||
+
+      this.filterAmountRange.min !== null ||
+
+      this.filterAmountRange.max !== null ||
+
+      this.dateRange.start ||
+
+      this.dateRange.end
+    );
+
   }
+
+
+  // ============================================================
+  // REFRESH
+  // ============================================================
 
   refreshData(): void {
+
     this.resetFilters();
-    this.loadMockData();
+
+    this.loadLoans();
+
   }
 
-  // Pagination
+
+  // ============================================================
+  // PAGINATION
+  // ============================================================
+
   get paginatedLoans(): Loan[] {
-    const start = (this.currentPage - 1) * this.itemsPerPage;
-    const end = start + this.itemsPerPage;
-    return this.filteredLoans.slice(start, end);
+
+    const start =
+      (this.currentPage - 1) *
+      this.itemsPerPage;
+
+    const end =
+      start + this.itemsPerPage;
+
+    return this.filteredLoans.slice(
+      start,
+      end
+    );
+
   }
+
 
   get totalPages(): number {
-    return Math.ceil(this.filteredLoans.length / this.itemsPerPage);
+
+    return Math.ceil(
+      this.filteredLoans.length /
+      this.itemsPerPage
+    );
+
   }
+
 
   get displayedRange(): string {
-    const total = this.filteredLoans.length;
-    if (total === 0) return '0 loans';
-    const start = (this.currentPage - 1) * this.itemsPerPage + 1;
-    const end = Math.min(this.currentPage * this.itemsPerPage, total);
+
+    const total =
+      this.filteredLoans.length;
+
+
+    if (total === 0) {
+
+      return '0 loans';
+
+    }
+
+
+    const start =
+      (this.currentPage - 1) *
+      this.itemsPerPage + 1;
+
+
+    const end =
+      Math.min(
+        this.currentPage *
+        this.itemsPerPage,
+        total
+      );
+
+
     return `${start}-${end} of ${total}`;
+
   }
 
-  // Statistics
+
+  // ============================================================
+  // STATISTICS
+  // ============================================================
+
   get totalLoans(): number {
+
     return this.filteredLoans.length;
+
   }
+
 
   get uniqueUsers(): number {
-    const uniqueUserIds = new Set(this.filteredLoans.map(loan => loan.userId));
+
+    const uniqueUserIds =
+      new Set(
+        this.filteredLoans.map(
+          loan => loan.userId
+        )
+      );
+
     return uniqueUserIds.size;
+
   }
+
 
   get totalLoanAmount(): number {
-    return this.filteredLoans.reduce((sum, loan) => sum + loan.loanAmount, 0);
+
+    return this.filteredLoans.reduce(
+      (sum, loan) =>
+        sum + Number(loan.loanAmount || 0),
+      0
+    );
+
   }
+
 
   get averageLoanAmount(): number {
-    return this.totalLoans > 0 ? this.totalLoanAmount / this.totalLoans : 0;
+
+    return this.totalLoans > 0
+      ? this.totalLoanAmount /
+        this.totalLoans
+      : 0;
+
   }
 
-  // Sorting
+
+  // ============================================================
+  // SORTING
+  // ============================================================
+
   sortBy(column: keyof Loan): void {
+
     if (this.sortColumn === column) {
-      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+
+      this.sortDirection =
+        this.sortDirection === 'asc'
+          ? 'desc'
+          : 'asc';
+
     } else {
+
       this.sortColumn = column;
+
       this.sortDirection = 'asc';
+
     }
+
     this.applyFilters();
+
   }
 
-  getSortIcon(column: keyof Loan): string {
-    if (this.sortColumn !== column) return '↕';
-    return this.sortDirection === 'asc' ? '↑' : '↓';
+
+  getSortIcon(
+    column: keyof Loan
+  ): string {
+
+    if (
+      this.sortColumn !== column
+    ) {
+
+      return '↕';
+
+    }
+
+    return this.sortDirection === 'asc'
+      ? '↑'
+      : '↓';
+
   }
+
+
+  // ============================================================
+  // CHANGE PAGE
+  // ============================================================
 
   changePage(page: number): void {
-    if (page >= 1 && page <= this.totalPages) {
+
+    if (
+      page >= 1 &&
+      page <= this.totalPages
+    ) {
+
       this.currentPage = page;
+
       this.cdr.markForCheck();
+
     }
+
   }
+
+
+  // ============================================================
+  // CHANGE PAGE SIZE
+  // ============================================================
 
   changePageSize(size: number): void {
+
     this.itemsPerPage = size;
+
     this.currentPage = 1;
+
     this.cdr.markForCheck();
+
   }
 
-  // Delete Loan
+
+  // ============================================================
+  // DELETE LOAN
+  // ============================================================
+
   deleteLoan(loan: Loan): void {
-    if (confirm(`Are you sure you want to delete loan ${loan.loanNumber}? This action cannot be undone.`)) {
-      this.loading = true;
-      this.cdr.markForCheck();
 
-      // Simulate API delete
-      setTimeout(() => {
-        this.allLoans = this.allLoans.filter(l => l.loanId !== loan.loanId);
-        this.applyFilters();
-        this.loading = false;
-        this.cdr.markForCheck();
-        
-        // Show success message (you can integrate with toast service)
-        console.log(`Loan ${loan.loanNumber} has been deleted successfully`);
-      }, 500);
+    const confirmed =
+      confirm(
+        `Are you sure you want to delete loan ${loan.loanNumber}? This action cannot be undone.`
+      );
+
+
+    if (!confirmed) {
+
+      return;
+
     }
+
+
+    this.loading = true;
+
+    this.errorMessage = '';
+
+    this.cdr.markForCheck();
+
+
+    this.loanService
+      .deleteLoan(loan.loanNumber)
+      .pipe(
+        takeUntil(this.destroy$),
+
+        finalize(() => {
+
+          this.loading = false;
+
+          this.cdr.markForCheck();
+
+        })
+      )
+      .subscribe({
+
+        next: (response) => {
+
+          console.log(
+            'Loan deleted successfully:',
+            response
+          );
+
+
+          // Remove deleted loan from local array
+
+          this.allLoans =
+            this.allLoans.filter(
+              l =>
+                l.loanNumber !==
+                loan.loanNumber
+            );
+
+
+          // Re-apply filters
+
+          this.applyFilters();
+
+
+          // Close modal if deleted loan was selected
+
+          if (
+            this.selectedLoan?.loanNumber ===
+            loan.loanNumber
+          ) {
+
+            this.closeDetailsModal();
+
+          }
+
+
+          this.cdr.markForCheck();
+
+        },
+
+
+        error: (error) => {
+
+          console.error(
+            'Error deleting loan:',
+            error
+          );
+
+
+          this.errorMessage =
+            'Unable to delete loan. Please try again.';
+
+          this.cdr.markForCheck();
+
+        }
+
+      });
+
   }
 
-  // View Loan Details
+
+  // ============================================================
+  // VIEW LOAN DETAILS
+  // ============================================================
+
   viewLoanDetails(loan: Loan): void {
+
     this.selectedLoan = loan;
+
     this.showDetailsModal = true;
+
     this.cdr.markForCheck();
+
   }
+
+
+  // ============================================================
+  // CLOSE DETAILS MODAL
+  // ============================================================
 
   closeDetailsModal(): void {
+
     this.showDetailsModal = false;
+
     this.selectedLoan = null;
+
     this.cdr.markForCheck();
+
   }
 
-  // Helper Methods
+
+  // ============================================================
+  // FORMAT AMOUNT
+  // ============================================================
+
   formatAmount(amount: number): string {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(amount);
+
+    return new Intl.NumberFormat(
+      'en-IN',
+      {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }
+    ).format(
+      Number(amount || 0)
+    );
+
   }
 
-  getStatusBadgeClass(status: string): string {
-    switch(status) {
+
+  // ============================================================
+  // STATUS BADGE
+  // ============================================================
+
+  getStatusBadgeClass(
+    status: string
+  ): string {
+
+    switch (status) {
+
       case 'APPROVED':
+
       case 'ACTIVE':
+
         return 'status-approved';
+
+
       case 'PENDING':
+
         return 'status-pending';
+
+
       case 'REJECTED':
+
         return 'status-rejected';
+
+
       case 'CLOSED':
+
         return 'status-closed';
+
+
       case 'DEFAULTED':
+
         return 'status-defaulted';
+
+
       default:
+
         return 'status-pending';
+
     }
+
   }
+
+
+  // ============================================================
+  // EXPORT CSV
+  // ============================================================
 
   exportToCSV(): void {
-    if (this.filteredLoans.length === 0) {
+
+    if (
+      this.filteredLoans.length === 0
+    ) {
+
       return;
+
     }
 
-    const headers = ['Loan Number', 'User ID', 'Account Number', 'Loan Amount', 'Loan Type', 'Status', 'Interest Rate', 'Tenure (Months)', 'EMI Amount', 'Created Date'];
-    const csvRows = [headers.join(',')];
-    
-    for (const loan of this.filteredLoans) {
+
+    const headers = [
+
+      'Loan Number',
+
+      'User ID',
+
+      'Account Number',
+
+      'Loan Amount',
+
+      'Loan Type',
+
+      'Status',
+
+      'Interest Rate',
+
+      'Tenure (Months)',
+
+      'EMI Amount',
+
+      'Created Date'
+
+    ];
+
+
+    const csvRows = [
+      headers.join(',')
+    ];
+
+
+    for (
+      const loan of this.filteredLoans
+    ) {
+
       const values = [
+
         `"${loan.loanNumber}"`,
+
         loan.userId,
+
         `"${loan.accountNumber}"`,
+
         loan.loanAmount,
-        loan.loanType,
-        loan.status,
-        loan.interestRate || '-',
-        loan.tenureMonths || '-',
-        loan.emiAmount || '-',
-        loan.createdAt
+
+        `"${loan.loanType}"`,
+
+        `"${loan.status}"`,
+
+        loan.interestRate ?? '-',
+
+        loan.tenureMonths ?? '-',
+
+        loan.emiAmount ?? '-',
+
+        `"${loan.createdAt}"`
+
       ];
-      csvRows.push(values.join(','));
+
+
+      csvRows.push(
+        values.join(',')
+      );
+
     }
-    
-    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
+
+
+    const blob = new Blob(
+      [csvRows.join('\n')],
+      {
+        type:
+          'text/csv;charset=utf-8;'
+      }
+    );
+
+
+    const link =
+      document.createElement('a');
+
+
+    const url =
+      URL.createObjectURL(blob);
+
+
     link.href = url;
-    link.setAttribute('download', `all_loans_${new Date().toISOString().split('T')[0]}.csv`);
+
+
+    link.setAttribute(
+      'download',
+      `all_loans_${new Date()
+        .toISOString()
+        .split('T')[0]}.csv`
+    );
+
+
     document.body.appendChild(link);
+
     link.click();
+
     document.body.removeChild(link);
+
     URL.revokeObjectURL(url);
+
   }
+
 }

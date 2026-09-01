@@ -34,8 +34,8 @@ export class CreditCardTransactionComponent implements OnInit, OnDestroy {
   
   // Dropdown options
   transactionTypes = [
-    { value: 'PURCHASE', label: 'Purchase', icon: '🛍️', color: '#3b82f6' },
-    { value: 'PAYMENT', label: 'Payment', icon: '💳', color: '#10b981' }
+    { value: 'PURCHASE', label: 'Purchase', color: '#3b82f6' },
+    { value: 'PAYMENT', label: 'Payment', color: '#10b981' }
   ];
   
   // Filters
@@ -197,11 +197,7 @@ export class CreditCardTransactionComponent implements OnInit, OnDestroy {
     return found ? found.label : type;
   }
   
-  // Get transaction icon
-  getTransactionIcon(type: string): string {
-    const found = this.transactionTypes.find(t => t.value === type);
-    return found ? found.icon : '💰';
-  }
+  
   
   // Get status badge class
   getStatusClass(status: string): string {

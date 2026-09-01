@@ -180,9 +180,9 @@
             </td>
             <td class="tx-account">{{ tx.accountNumber }}</td>
             <td class="tx-target">{{ tx.targetAccountNumber || '—' }}</td>
-            <td class="tx-amount" [class]="getAmountClass(tx.type)">
-              {{ formatAmount(tx.amount, tx.type) }}
-            </td>
+            <td [ngClass]="getAmountClass(tx.type)">
+  {{ formatAmount(tx.amount, tx.type) }}
+</td>
             <td class="tx-type">
               <span class="badge" [class]="'badge-' + tx.type.toLowerCase()">
                 {{ tx.type }}

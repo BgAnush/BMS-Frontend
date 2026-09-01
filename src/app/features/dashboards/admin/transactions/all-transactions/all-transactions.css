@@ -663,3 +663,23 @@
     align-items: flex-start;
   }
 }
+/* Amount Styling */
+.amount-positive {
+  color: #10b981 !important; /* Green for credits (+) */
+  font-weight: 600;
+}
+
+.amount-negative {
+  color: #ef4444 !important; /* Red for debits (-) */
+  font-weight: 600;
+}
+/* Amount Styling */
+.amount-positive {
+  color: #10b981 !important; /* Green for credits (+) */
+  font-weight: 600;
+}
+
+.amount-negative {
+  color: #ef4444 !important; /* Red for debits (-) */
+  font-weight: 600;
+}

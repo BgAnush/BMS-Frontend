@@ -263,7 +263,6 @@
     <div class="content-section" *ngIf="activeSection === 'set-pin'">
       <div class="section-card">
         <div class="section-header">
-          <h2>🔐 Set Card PIN</h2>
           <p>Secure your card with a 4-digit PIN</p>
         </div>
 
@@ -302,7 +301,6 @@
     <div class="content-section" *ngIf="activeSection === 'request-card'">
       <div class="section-card">
         <div class="section-header">
-          <h2>🆕 Request New Card</h2>
           <p>Choose from our premium card options</p>
           <div class="limit-warning" *ngIf="isCardLimitReached">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -318,19 +316,19 @@
           <div class="card-type-selector">
             <label class="card-type-option" [class.selected]="cardType === 'CLASSIC'">
               <input type="radio" [(ngModel)]="cardType" value="CLASSIC" hidden />
-              <span class="type-icon">💳</span>
+              <span class="type-icon"></span>
               <span class="type-name">CLASSIC</span>
               <span class="type-limit">Up to ₹50,000</span>
             </label>
             <label class="card-type-option" [class.selected]="cardType === 'SILVER'">
               <input type="radio" [(ngModel)]="cardType" value="SILVER" hidden />
-              <span class="type-icon">🥈</span>
+              <span class="type-icon"></span>
               <span class="type-name">SILVER</span>
               <span class="type-limit">Up to ₹1,00,000</span>
             </label>
             <label class="card-type-option" [class.selected]="cardType === 'GOLD'">
               <input type="radio" [(ngModel)]="cardType" value="GOLD" hidden />
-              <span class="type-icon">🥇</span>
+              <span class="type-icon"></span>
               <span class="type-name">GOLD</span>
               <span class="type-limit">Up to ₹2,00,000</span>
             </label>
